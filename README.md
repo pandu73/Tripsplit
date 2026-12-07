@@ -55,6 +55,7 @@ Version-controlled SQL migrations live in `supabase/migrations/`:
    - Strict **Row Level Security** on all 10 tables (`is_trip_member`, `is_trip_admin`).
    - Atomic `SECURITY DEFINER` RPCs: `create_trip_with_admin`, `join_trip_via_code`, `create_expense_with_shares`.
    - `ALTER PUBLICATION supabase_realtime` for live sync across expenses, stops, members, settlements, budgets, and activity logs.
+3. `0003_authenticated_grants.sql`: Grants authenticated clients the table and RPC privileges required by PostgREST; RLS policies continue to restrict row access.
 
 ---
 
@@ -126,6 +127,7 @@ npm run dev
 2. In the Supabase SQL Editor, run:
    - `supabase/migrations/0001_initial_schema.sql`
    - `supabase/migrations/0002_rls_and_rpcs.sql`
+   - `supabase/migrations/0003_authenticated_grants.sql`
 3. Copy your **Project URL** and **Anon Public Key** into `.env` (never expose the `service_role` key in the browser).
 
 ### 3. Deploy to Vercel
