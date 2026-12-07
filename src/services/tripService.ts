@@ -580,7 +580,11 @@ export const tripService = {
   ): Promise<void> {
     if (tripId !== DEMO_TRIP_ID && isSupabaseConfigured && supabase && !userId?.startsWith('demo-')) {
       // Sync stops cleanly in Supabase
-      await supabase.from('trip_stops').delete().eq('trip_id', tripId);
+      const { error: deleteError } = await supabase
+        .from('trip_stops')
+        .delete()
+        .eq('trip_id', tripId);
+      if (deleteError) throw deleteError;
       const { error } = await supabase.from('trip_stops').insert(
         stops.map((s) => ({
           id: s.id.startsWith('stop-') ? undefined : s.id,
@@ -601,13 +605,16 @@ export const tripService = {
         }))
       );
       if (error) throw error;
-      await supabase.from('activity_logs').insert({
+      const { error: activityError } = await supabase.from('activity_logs').insert({
         trip_id: tripId,
         actor_user_id: userId ?? null,
         actor_name: actorName,
         action_type: 'route_updated',
         summary,
       });
+      if (activityError) {
+        console.error('Failed to log route update:', activityError);
+      }
       return;
     }
 

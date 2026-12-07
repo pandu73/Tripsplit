@@ -201,15 +201,20 @@ export function TripWorkspacePage() {
     insertIndex: number
   ) => {
     if (!bundle) return;
-    await tripService.insertStop(
+    const updatedStops = await tripService.insertStop(
       bundle,
       stop,
       insertIndex,
       currentMember?.displayName ?? 'Member',
       user?.id
     );
-    await loadBundle();
+    setBundle((current) =>
+      current?.trip.id === bundle.trip.id
+        ? { ...current, stops: updatedStops }
+        : current
+    );
     showToast(`Added stop "${stop.name}" to route`);
+    void loadBundle();
   };
 
   const handleReorderStops = async (fromIndex: number, toIndex: number) => {

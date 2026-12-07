@@ -39,6 +39,18 @@ import { geocodeCity } from '@/lib/geocoding';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui/primitives';
 import { RouteMap } from '@/components/maps/RouteMap';
 
+function getSaveErrorMessage(error: unknown): string {
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof error.message === 'string'
+  ) {
+    return error.message;
+  }
+  return 'Failed to add stop. Please try again.';
+}
+
 const MODE_ICONS: Record<TravelMode, React.ReactNode> = {
   car: <Car className="h-3.5 w-3.5" />,
   bus: <Bus className="h-3.5 w-3.5" />,
@@ -230,6 +242,7 @@ export function RoutePlanner({
   const [mode, setMode] = useState<TravelMode>('car');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -254,6 +267,7 @@ export function RoutePlanner({
     setDuration('');
     setNotes('');
     setMode('car');
+    setSaveError(null);
     setModalOpen(true);
   };
 
@@ -261,6 +275,7 @@ export function RoutePlanner({
     e.preventDefault();
     if (!name.trim()) return;
     setSaving(true);
+    setSaveError(null);
     try {
       let latitude = lat.trim() ? Number(lat) : null;
       let longitude = lng.trim() ? Number(lng) : null;
@@ -285,6 +300,8 @@ export function RoutePlanner({
         insertIndex
       );
       setModalOpen(false);
+    } catch (error) {
+      setSaveError(getSaveErrorMessage(error));
     } finally {
       setSaving(false);
     }
@@ -416,6 +433,12 @@ export function RoutePlanner({
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
+
+          {saveError && (
+            <p role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">
+              {saveError}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
