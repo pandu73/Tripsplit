@@ -15,47 +15,51 @@ Built for the **GDG IIT Patna × Hack2Skill** hackathon.
 
 > Vercel deployment protection is currently enabled and may ask visitors to authenticate. Disable or adjust it in Vercel project settings before sharing the deployment with evaluators.
 
-## Overview
+## Overview: What TripSplit Does
 
-Group trips spread plans and expenses across chats, spreadsheets, and individual notes. TripSplit brings the itinerary, group membership, expense ledger, and settlement plan together. It handles multiple route stops, records when people join or leave, and calculates each member's share from persisted expense participation rather than retroactively changing old expenses.
+TripSplit is a collaborative group-travel planner that keeps the route, membership, expenses, balances, and settlement in one shared workspace. It supports multi-stop itineraries and real-time group updates, while calculating each person's share from the dates they actually participated. At the end of a trip, it turns the ledger into a verified, minimum-transfer settlement plan.
 
 ## Screenshots
 
-<table>
-  <tr>
-    <td align="center"><img src="./screenshots/rajasthan-overview.png" alt="Rajasthan trip overview and live balances" width="220" /></td>
-    <td align="center"><img src="./screenshots/route-map.png" alt="Interactive Rajasthan route planner and map" width="220" /></td>
-    <td align="center"><img src="./screenshots/settlement-plan.png" alt="Minimized settlement plan in light mode" width="220" /></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Trip overview and balances</sub></td>
-    <td align="center"><sub>Interactive route map</sub></td>
-    <td align="center"><sub>Settlement plan — light mode</sub></td>
-  </tr>
-</table>
+| **Trip Overview & Live Balances** | **Route Map & Multi-Stop Planner** | **Minimized Settlement Plan** |
+|---|---|---|
+| ![Rajasthan demo overview showing trip totals, balances, and activity](./screenshots/rajasthan-overview.png) | ![Rajasthan demo route planner with numbered stops and map](./screenshots/route-map.png) | ![Rajasthan demo settlement plan in light mode](./screenshots/settlement-plan.png) |
 
-**More views:** [Landing page](https://tripsplit-pi-jet.vercel.app/) · [Dashboard](https://tripsplit-pi-jet.vercel.app/dashboard) · [Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026). Expense-entry, analytics, and dark-mode settlement screenshots are still to be added.
+Open the [live landing page](https://tripsplit-pi-jet.vercel.app/), [dashboard](https://tripsplit-pi-jet.vercel.app/dashboard), or [Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026).
 
-## Core Implemented Features
+## Complete Feature Walkthrough
 
-- **Trip and group management:** Create trips, assign Admin and Member roles, invite people with a join code or shareable link, and record member join and departure timestamps.
-- **Multi-stop route planner:** Insert intermediate stops, drag and drop to reorder them, and choose among car, bus, train, flight, bike, and walking for each leg.
-- **Interactive map and geocoding:** Leaflet maps use OpenStreetMap tiles. A built-in city-coordinate table resolves common destinations offline; other city names use OpenStreetMap Nominatim with a three-second timeout. Successful lookups are cached. Unresolved cities do not prevent trip or stop creation.
-- **Expense tracking:** Record expenses in stay, food, transport, activities, shopping, or other. Split equally or enter exact shares, record fixed advances, and allow explicit Admin participation overrides with an audit note.
-- **Balances and analytics:** Review paid, consumed, and net balances; Recharts visualizations show category totals, day-wise spending, and paid versus consumed amounts per member.
-- **Settlement and activity history:** Generate a minimum-transfer settlement plan, record confirmed payments and reference notes, and review the trip activity timeline. Admins can close a trip to finalize its settlement view.
-- **Rajasthan Trip Demo:** Use **Explore Rajasthan Demo** on the landing page to open the pre-filled Delhi–Jaipur–Ajmer–Pushkar–Udaipur trip, including its sample members, expenses, route suggestions, and settlement scenario.
+### Discover, sign in, and start a trip
 
-## Extra Features and Current Scope
+- **Landing page and instant demo:** The landing page introduces the planner and opens a pre-filled Rajasthan trip: Delhi → Jaipur → Ajmer → Pushkar → Udaipur. Evaluators can explore its members, route, sample expenses, analytics, and settlement without first creating a trip.
+- **Authentication:** Supabase Auth supports email/password sign-up, sign-in, sign-out, and password reset. The Rajasthan demo also works in browser-stored Demo Mode.
+- **Dashboard and trip creation:** The protected dashboard lists a user's trips. Creating a trip assigns its creator the Admin role, generates an invite code, geocodes the origin and destination, and creates the initial route stops.
 
-- **Budget indicators:** A trip can have an overall budget; analytics marks it as a warning at 80% and exceeded above 100%. The Rajasthan demo also contains pre-seeded category budgets, which are reflected in analytics. There is no UI for setting category budgets, and the per-person budget field in the schema/demo data is not currently enforced by the app.
-- **Geographic route estimates:** City geocoding supplies coordinates for map pins. Haversine distance and mode-based average speeds provide approximate distance and travel-time estimates between stops; these are estimates, not live routing directions.
-- **Stop suggestions:** The Rajasthan demo includes curated places to visit and local food suggestions on its route stops. Newly added stops are not automatically populated with guide suggestions.
-- **UPI settlement links:** For INR settlements with a recipient UPI ID, TripSplit creates a `upi://pay?...` link. Members can also copy payment instructions and record a payment reference when confirming settlement.
-- **Light and dark themes:** The app follows the system theme initially and provides a manual toggle whose preference is saved in browser storage.
-- **Supabase Realtime:** When connected to Supabase, subscribed trip changes refresh the workspace for collaborating members. Demo Mode instead stores data in the browser.
+### Plan routes and collaborate
 
-## Fairness and Settlement Engine
+- **Group management:** Admins and Members work in a shared trip workspace. Join codes and shareable links let people join; the app records join and departure timestamps for participation-aware expense calculations.
+- **Multi-stop route planner:** Add intermediate cities, insert a stop between existing stops, drag to reorder, remove stops, and choose car, bus, train, flight, bike, or walking for each leg.
+- **Automatic geocoding and map:** A built-in city table resolves popular destinations without a network request. Other names use OpenStreetMap Nominatim with a three-second timeout; successful lookups are cached in memory and browser storage. Leaflet plots resolved stops and connects them on an OpenStreetMap basemap. When coordinates cannot be resolved, the itinerary remains usable with a schematic preview; unavailable map tiles do not remove route data.
+- **Live group sync:** With Supabase configured, Realtime subscriptions refresh trip changes across members' workspaces. Demo Mode stores its changes in the browser.
+
+### Track expenses and settle fairly
+
+- **Participation-aware expenses:** Record stay, food, transport, activities, shopping, or other expenses. Choose an equal split or enter exact member shares in integer paise.
+- **Fixed advances and Admin overrides:** Mark pre-booked hotels, transport, or tickets as fixed advances and explicitly select participants. Admins may override normal date-based eligibility with a recorded audit note.
+- **Balances and analytics:** Review paid, consumed, and net balances. Recharts visualizes category totals, day-wise spending, and paid versus consumed amounts by member.
+- **Budget indicators:** Overall trip budgets show a warning from 80% and an exceeded state above 100%. Available category caps show spend progress and flag exceeded limits. The Rajasthan demo includes category caps; the current UI does not provide a category-cap editor, and the stored per-person budget value is not enforced.
+- **Minimum-payment settlement:** Greedy debt simplification converts net balances into a compact payment plan. For INR trips with a recipient UPI ID, a transfer includes a `upi://pay?...` link; payment instructions can be copied, and members can confirm a payment with an optional reference note.
+- **Activity and trip closure:** The activity timeline records trip, route, membership, expense, and settlement events. An Admin can close a trip after reviewing its settlement.
+- **Light and dark theme:** The app follows the system preference initially and provides a toggle that remembers the selected theme in browser storage.
+
+## Extra Features Built
+
+- **Trip Budget Intelligence:** Overall spending has 80% warning and over-budget states; configured category limits are shown alongside category spend. The Rajasthan demo supplies example category caps.
+- **Auto-geocoding and travel guides:** Geocoded coordinates drive map markers and Haversine distance estimates, with travel-time estimates based on the selected mode. The Rajasthan demo includes curated places to visit and local food at its stops; suggestions are not generated automatically for newly added cities.
+- **UPI deep-link settlement:** INR settlement instructions can open a UPI payment app when the recipient has a UPI ID, and still support copyable instructions and payment confirmation.
+- **Dual theme and live collaboration:** Light/dark preference persists in browser storage. Supabase Realtime synchronizes subscribed trip changes; the demo remains self-contained in browser storage.
+
+## How the Math & Logic Work
 
 - **Integer paise:** Money is calculated as integer paise (`₹1 = 100 paise`), avoiding floating-point rounding in splits and balances.
 - **Participation eligibility:** A member is eligible for an expense when:
@@ -70,11 +74,11 @@ Group trips spread plans and expenses across chats, spreadsheets, and individual
 - **Deterministic equal splits:** Sort participant IDs, calculate `base = floor(totalPaise / memberCount)`, then distribute the remaining paise one at a time. For example, ₹100 split three ways is ₹33.34, ₹33.33, and ₹33.33; the shares always sum to the original amount.
 - **Minimum-payment settlement:** The engine matches the largest remaining debtor with the largest creditor and transfers the smaller outstanding balance until all net balances are zero. This consolidates circular debts such as `A → B → C → A` into the net transfers required.
 
-## Tech Stack, Architecture, and Security
+## Architecture, Database & Security
 
-### Packages
+### Technology stack
 
-Direct runtime dependencies declared in [`package.json`](./package.json):
+The exact direct runtime dependencies declared in [`package.json`](./package.json) are:
 
 - **Frontend:** `react`, `react-dom`, `react-router-dom`
 - **Backend client:** `@supabase/supabase-js`
@@ -95,9 +99,9 @@ The development and test toolchain includes `vite`, `typescript`, `vitest`, `@vi
 - `/trips/:tripId` — trip workspace
 - `/join/:code` — invitation-code join flow
 
-### Supabase schema and access control
+### Database and access control
 
-The SQL migrations in [`supabase/migrations/`](./supabase/migrations/) define ten PostgreSQL tables: `profiles`, `trips`, `trip_members`, `trip_invitations`, `trip_stops`, `expenses`, `expense_shares`, `settlements`, `trip_budgets`, and `activity_logs`.
+The migrations define ten PostgreSQL tables: `profiles`, `trips`, `trip_members`, `trip_invitations`, `trip_stops`, `expenses`, `expense_shares`, `settlements`, `trip_budgets`, and `activity_logs`.
 
 - [`0001_initial_schema.sql`](./supabase/migrations/0001_initial_schema.sql) creates the tables, constraints, indexes, and timestamp triggers.
 - [`0002_rls_and_rpcs.sql`](./supabase/migrations/0002_rls_and_rpcs.sql) enables Row Level Security and adds membership/admin policies. Its `SECURITY DEFINER` RPCs create trips with their initial records, join trips by invitation code, and create expenses with validated persisted shares. It also adds trips, members, stops, expenses, shares, settlements, budgets, and activity logs to the `supabase_realtime` publication.
@@ -105,11 +109,11 @@ The SQL migrations in [`supabase/migrations/`](./supabase/migrations/) define te
 
 The browser uses only the Supabase project URL and public anon key. RLS policies enforce membership and Admin permissions; **never use or commit a Supabase `service_role` key in this frontend**.
 
-## Local Setup and Deployment
+## Setup & Deployment
 
-### 1. Install and configure
+### Install and configure
 
-Use Node.js and npm, then:
+Use Node.js and npm:
 
 ```bash
 git clone https://github.com/pandu73/Tripsplit.git
@@ -118,26 +122,22 @@ npm install
 cp .env.example .env
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+On PowerShell, copy the example with `Copy-Item .env.example .env`.
 
-Set these client-side variables in `.env`:
+Set the client-side Supabase values in `.env`:
 
-```dotenv
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
-VITE_APP_URL=https://YOUR_APP_HOST
-```
+- `VITE_SUPABASE_URL` — the project URL shown in Supabase **Project Settings → API**.
+- `VITE_SUPABASE_ANON_KEY` — the public anon key from the same page.
 
-`VITE_APP_URL` is optional and appears in the example file; invite links currently use the browser's current origin. `.env` and other `.env.*` files are ignored by Git, while `.env.example` contains placeholders only. Do not commit real keys or put a `service_role` key in Vite/Vercel client variables.
+`VITE_APP_URL` is optional in the example configuration; invite links currently use the browser's current origin. `.env` is ignored by Git. Never commit credentials or put a Supabase `service_role` key in frontend or Vercel client variables.
 
-### 2. Configure Supabase
+### Configure Supabase
 
-1. Create a Supabase project and copy its Project URL and anon/public key from **Project Settings → API**.
-2. In the Supabase SQL Editor, run these files in order: `0001_initial_schema.sql`, `0002_rls_and_rpcs.sql`, and `0003_authenticated_grants.sql`.
-3. Enable the Email provider in Supabase Auth. Set the Site URL and redirect allow-list to include your local app origin (`http://localhost:5173`) and deployed app origin (`https://tripsplit-pi-jet.vercel.app`); password reset returns to `/auth`.
-4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env`. Supabase is optional for the browser-stored demo, but required for authenticated multi-user persistence and Realtime.
+1. Create a Supabase project and set the Email provider's Site URL and redirect allow-list for the local app (`http://localhost:5173`) and the deployed app (`https://tripsplit-pi-jet.vercel.app`).
+2. Run `supabase/migrations/0001_initial_schema.sql`, `0002_rls_and_rpcs.sql`, and `0003_authenticated_grants.sql`, in that order, in the Supabase SQL Editor.
+3. Configure the two Supabase values in `.env`. Supabase is required for authenticated multi-user persistence and Realtime; the Rajasthan demo can run in browser-stored Demo Mode.
 
-### 3. Run checks and start locally
+### Run checks and start locally
 
 ```bash
 npm test
@@ -145,19 +145,19 @@ npm run build
 npm run dev
 ```
 
-### 4. Deploy to Vercel
+### Deploy to Vercel
 
-Import the GitHub repository into Vercel or use the Vercel CLI (`vercel login`, `vercel link`, then `vercel --prod`). Add the Supabase URL and anon key as Vercel environment variables. [`vercel.json`](./vercel.json) rewrites application routes to the Vite SPA entry point.
+Import the GitHub repository into Vercel or use the Vercel CLI (`vercel login`, `vercel link`, then `vercel --prod`). Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Vercel environment variables. [`vercel.json`](./vercel.json) rewrites application routes to the Vite SPA entry point.
 
 ## Automated Tests
 
-Run the suite with:
+Run the full suite with:
 
 ```bash
 npm test
 ```
 
-`tests/tripsplit.test.ts` contains 19 scenarios: the 15 fairness, settlement, route, concurrency, access-control, and invitation cases below; one Rajasthan Demo end-to-end calculation; and three geocoding cases (offline city lookup, Nominatim success/cache, and network failure). `tests/tripService.test.ts` adds a regression test confirming new stop IDs are generated by PostgreSQL during bulk saves. **Total: 20 tests.**
+The first 16 verified scenarios comprise the 15 required edge cases and the Rajasthan Demo end-to-end calculation:
 
 1. Late joiner exclusion and Admin override
 2. Early departure exclusion after `left_at`
@@ -174,9 +174,10 @@ npm test
 13. Concurrent route-edit detection
 14. Membership and Admin authorization rules
 15. Invitation status, expiry, and use-limit checks
+16. Rajasthan Demo expense, analytics, settlement, and UPI calculation
 
-The Rajasthan Demo scenario verifies ₹12,600 in expenses and three settlement transfers totaling ₹4,900 owed to Aman.
+Four additional regression checks bring the suite to **20 tests**: three geocoding cases (offline city lookup, Nominatim success and cache, network failure) and a Supabase stop-save test confirming PostgreSQL generates IDs for newly added stops.
 
 ## Built With / Tool Declaration
 
-TripSplit uses the open-source packages listed above and OpenStreetMap services for map tiles and Nominatim geocoding. During the hackathon window, the project was built with **Gemini (Neon)** and **Antigravity (Hydrogen)**.
+TripSplit is built with the open-source libraries listed above, Supabase, Leaflet, Recharts, and OpenStreetMap map and geocoding services. The project was built during the hackathon with **Gemini (Neon)** and **Antigravity (Hydrogen)**.
