@@ -3,6 +3,7 @@ import L from 'leaflet';
 import { MapPin, WifiOff } from 'lucide-react';
 import type { TripStop } from '@/types/domain';
 import { TRAVEL_MODE_META } from '@/lib/finance';
+import { geocodeCity, type Coordinates } from '@/lib/geocoding';
 import { Badge } from '@/components/ui/primitives';
 import { useTheme } from '@/contexts/ThemeContext';
 
@@ -14,16 +15,46 @@ export function RouteMap({ stops }: RouteMapProps) {
   const { theme } = useTheme();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const attemptedGeocodingRef = useRef(new Set<string>());
+  const [geocodedByStop, setGeocodedByStop] = useState<Record<string, Coordinates>>({});
   const [tileError, setTileError] = useState(false);
 
   const ordered = [...stops].sort((a, b) => a.position - b.position);
-  const geoStops = ordered.filter(
+  useEffect(() => {
+    ordered.forEach((stop) => {
+      if (
+        (typeof stop.latitude !== 'number' || typeof stop.longitude !== 'number') &&
+        !attemptedGeocodingRef.current.has(stop.id)
+      ) {
+        attemptedGeocodingRef.current.add(stop.id);
+        void geocodeCity(stop.name).then((coordinates) => {
+          if (coordinates) {
+            setGeocodedByStop((current) => ({ ...current, [stop.id]: coordinates }));
+          }
+        });
+      }
+    });
+  }, [stops]);
+
+  const resolvedStops = ordered.map((stop) => {
+    const fallback = geocodedByStop[stop.id];
+    return {
+      ...stop,
+      latitude: typeof stop.latitude === 'number' ? stop.latitude : fallback?.latitude,
+      longitude: typeof stop.longitude === 'number' ? stop.longitude : fallback?.longitude,
+    };
+  });
+  const geoStops = resolvedStops.filter(
     (s): s is TripStop & { latitude: number; longitude: number } =>
       typeof s.latitude === 'number' && typeof s.longitude === 'number'
   );
 
   useEffect(() => {
-    if (!mapContainerRef.current || geoStops.length === 0) return;
+    if (!mapContainerRef.current || geoStops.length === 0) {
+      mapInstanceRef.current?.remove();
+      mapInstanceRef.current = null;
+      return;
+    }
 
     if (mapInstanceRef.current) {
       mapInstanceRef.current.remove();
@@ -96,7 +127,7 @@ export function RouteMap({ stops }: RouteMapProps) {
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [stops, theme]);
+  }, [stops, theme, geocodedByStop]);
 
   if (geoStops.length === 0) {
     return (
@@ -106,7 +137,7 @@ export function RouteMap({ stops }: RouteMapProps) {
           Schematic Route Preview
         </p>
         <p className="text-xs text-text-secondary mt-1 max-w-xs">
-          Add latitude/longitude coordinates to stops to plot them on the interactive OpenStreetMap canvas.
+          Coordinates could not be resolved automatically. Add manual values in Advanced coordinates if needed.
         </p>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {ordered.map((stop, idx) => (

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { tripService } from '@/services/tripService';
+import { geocodeCity } from '@/lib/geocoding';
 import { rupeesToPaise } from '@/lib/finance';
 import type { CurrencyCode } from '@/types/domain';
 import { AppShell } from '@/components/layout/AppShell';
@@ -36,11 +37,17 @@ export function CreateTripPage() {
     setSaving(true);
     setError(null);
     try {
+      const [originCoordinates, destinationCoordinates] = await Promise.all([
+        geocodeCity(origin.trim()),
+        geocodeCity(destination.trim()),
+      ]);
       const tripId = await tripService.createTrip(
         {
           name: name.trim(),
           origin: origin.trim(),
           destination: destination.trim(),
+          originCoordinates,
+          destinationCoordinates,
           startDate,
           endDate,
           baseCurrency: currency,

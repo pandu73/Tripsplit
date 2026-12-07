@@ -7,7 +7,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Badge, Button, Card, Input } from '@/components/ui/primitives';
 
 export function AuthPage() {
-  const { signIn, signUp, resetPassword, enterDemoMode } = useAuth();
+  const { signIn, signUp, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [email, setEmail] = useState('');
@@ -170,18 +170,6 @@ export function AuthPage() {
             )}
           </div>
 
-          <div className="mt-6 pt-5 border-t border-separator">
-            <Button
-              variant="primary"
-              className="w-full"
-              onClick={() => {
-                enterDemoMode();
-                navigate('/dashboard');
-              }}
-            >
-              Launch Instant Demo (No Sign-Up Needed)
-            </Button>
-          </div>
         </Card>
       </div>
     </AppShell>

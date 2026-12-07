@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { createDemoRajasthanTrip, DEMO_TRIP_ID } from '@/data/demoRajasthanTrip';
+import type { Coordinates } from '@/lib/geocoding';
 import {
   buildExpenseShares,
   insertStopAt,
@@ -78,6 +79,8 @@ export interface CreateTripInput {
   name: string;
   origin: string;
   destination: string;
+  originCoordinates?: Coordinates | null;
+  destinationCoordinates?: Coordinates | null;
   startDate: string;
   endDate: string;
   baseCurrency: CurrencyCode;
@@ -292,8 +295,9 @@ export const tripService = {
     input: CreateTripInput,
     user: { id: string; displayName: string; email: string }
   ): Promise<string> {
-    if (isSupabaseConfigured && supabase && !user.id.startsWith('demo-')) {
-      const { data, error } = await supabase.rpc('create_trip_with_admin', {
+    const client = supabase;
+    if (isSupabaseConfigured && client && !user.id.startsWith('demo-')) {
+      const { data, error } = await client.rpc('create_trip_with_admin', {
         p_name: input.name,
         p_origin: input.origin,
         p_destination: input.destination,
@@ -303,7 +307,32 @@ export const tripService = {
         p_overall_budget_paise: input.overallBudgetPaise ?? null,
       });
       if (error) throw error;
-      return data as string;
+      const tripId = data as string;
+      const coordinateUpdates = [
+        { stopType: 'origin', coordinates: input.originCoordinates },
+        { stopType: 'destination', coordinates: input.destinationCoordinates },
+      ].filter(
+        (stop): stop is { stopType: string; coordinates: Coordinates } =>
+          stop.coordinates !== null && stop.coordinates !== undefined
+      );
+      const updateResults = await Promise.all(
+        coordinateUpdates.map(({ stopType, coordinates }) =>
+          client
+            .from('trip_stops')
+            .update({
+              latitude: coordinates.latitude,
+              longitude: coordinates.longitude,
+            })
+            .eq('trip_id', tripId)
+            .eq('stop_type', stopType)
+        )
+      );
+      const coordinateError = updateResults.find((result) => result.error)?.error;
+      if (coordinateError) {
+        console.error('Failed to save geocoded trip stop coordinates:', coordinateError);
+        throw coordinateError;
+      }
+      return tripId;
     }
 
     const store = loadDemoStore();
@@ -357,6 +386,8 @@ export const tripService = {
           position: 0,
           name: input.origin,
           stopType: 'origin',
+          latitude: input.originCoordinates?.latitude ?? null,
+          longitude: input.originCoordinates?.longitude ?? null,
           travelModeToNext: 'train',
           version: 1,
         },
@@ -366,6 +397,8 @@ export const tripService = {
           position: 1,
           name: input.destination,
           stopType: 'destination',
+          latitude: input.destinationCoordinates?.latitude ?? null,
+          longitude: input.destinationCoordinates?.longitude ?? null,
           travelModeToNext: null,
           version: 1,
         },

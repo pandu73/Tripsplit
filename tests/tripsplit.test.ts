@@ -1,4 +1,4 @@
-import { describe, it } from 'vitest';
+import { afterEach, describe, it, vi } from 'vitest';
 import assert from 'node:assert/strict';
 
 import {
@@ -21,7 +21,12 @@ import {
   buildUpiDeepLink,
 } from '../src/lib/finance';
 import { createDemoRajasthanTrip } from '../src/data/demoRajasthanTrip';
+import { geocodeCity } from '../src/lib/geocoding';
 import type { Expense, TripInvitation, TripMember, TripStop } from '../src/types/domain';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const baseMembers: TripMember[] = [
   {
@@ -456,5 +461,53 @@ describe('TripSplit Mandatory Scenarios (1–15) & Rajasthan Demo', () => {
     });
     assert.ok(upi.startsWith('upi://pay?'));
     assert.ok(upi.includes('am=2900.00'));
+  });
+});
+
+describe('City geocoding', () => {
+  it('resolves popular cities offline without calling Nominatim', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    assert.deepEqual(await geocodeCity('Patna'), {
+      latitude: 25.5941,
+      longitude: 85.1376,
+    });
+    assert.equal(fetchMock.mock.calls.length, 0);
+  });
+
+  it('uses Nominatim for unknown cities and caches successful results', async () => {
+    const storedValues = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storedValues.get(key) ?? null,
+      setItem: (key: string, value: string) => storedValues.set(key, value),
+    });
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify([{ lat: '27.1767', lon: '78.0081' }]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const city = `Cache Test ${Date.now()}`;
+
+    assert.deepEqual(await geocodeCity(city), {
+      latitude: 27.1767,
+      longitude: 78.0081,
+    });
+    assert.deepEqual(await geocodeCity(`  ${city.toUpperCase()}  `), {
+      latitude: 27.1767,
+      longitude: 78.0081,
+    });
+    assert.equal(fetchMock.mock.calls.length, 1);
+    assert.deepEqual(
+      JSON.parse(storedValues.get('tripsplit_geocoding_cache_v1') ?? '{}')[city.toLowerCase()],
+      { latitude: 27.1767, longitude: 78.0081 }
+    );
+  });
+
+  it('returns null when the geocoding request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network unavailable')));
+    assert.equal(await geocodeCity(`Offline Test ${Date.now()}`), null);
   });
 });

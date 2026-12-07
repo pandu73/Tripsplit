@@ -35,6 +35,7 @@ import {
   estimateDistanceKm,
   TRAVEL_MODE_META,
 } from '@/lib/finance';
+import { geocodeCity } from '@/lib/geocoding';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui/primitives';
 import { RouteMap } from '@/components/maps/RouteMap';
 
@@ -261,11 +262,22 @@ export function RoutePlanner({
     if (!name.trim()) return;
     setSaving(true);
     try {
+      let latitude = lat.trim() ? Number(lat) : null;
+      let longitude = lng.trim() ? Number(lng) : null;
+      const hasValidLatitude =
+        latitude !== null && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90;
+      const hasValidLongitude =
+        longitude !== null && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+      if (!hasValidLatitude || !hasValidLongitude) {
+        const coordinates = await geocodeCity(name.trim());
+        if (!hasValidLatitude) latitude = coordinates?.latitude ?? null;
+        if (!hasValidLongitude) longitude = coordinates?.longitude ?? null;
+      }
       await onInsertStop(
         {
           name: name.trim(),
-          latitude: lat ? Number(lat) : null,
-          longitude: lng ? Number(lng) : null,
+          latitude,
+          longitude,
           durationHours: duration ? Number(duration) : null,
           travelModeToNext: mode,
           notes: notes.trim() || null,
@@ -334,32 +346,37 @@ export function RoutePlanner({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                Latitude (optional)
-              </label>
-              <Input
-                type="number"
-                step="any"
-                placeholder="26.4499"
-                value={lat}
-                onChange={(e) => setLat(e.target.value)}
-              />
+          <details className="rounded-xl border border-separator px-3 py-2">
+            <summary className="cursor-pointer text-xs font-medium text-text-secondary">
+              Advanced coordinates (optional)
+            </summary>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1">
+                  Latitude
+                </label>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="26.4499"
+                  value={lat}
+                  onChange={(e) => setLat(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1">
+                  Longitude
+                </label>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="74.6399"
+                  value={lng}
+                  onChange={(e) => setLng(e.target.value)}
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
-                Longitude (optional)
-              </label>
-              <Input
-                type="number"
-                step="any"
-                placeholder="74.6399"
-                value={lng}
-                onChange={(e) => setLng(e.target.value)}
-              />
-            </div>
-          </div>
+          </details>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
