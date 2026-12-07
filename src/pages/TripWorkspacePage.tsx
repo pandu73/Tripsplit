@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { resetDemoStore, tripService } from '@/services/tripService';
+import { DEMO_TRIP_ID } from '@/data/demoRajasthanTrip';
 import {
   canPerformTripAction,
   computeMemberBalances,
@@ -62,13 +63,27 @@ type WorkspaceTab =
   | 'analytics'
   | 'settings';
 
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof error.message === 'string'
+  ) {
+    return error.message;
+  }
+  return String(error);
+}
+
 export function TripWorkspacePage() {
   const { tripId } = useParams<{ tripId: string }>();
-  const { user, enterDemoMode } = useAuth();
+  const { user, loading: authLoading, enterDemoMode } = useAuth();
   const navigate = useNavigate();
 
   const [bundle, setBundle] = useState<TripBundle | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState<WorkspaceTab>('overview');
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [addMemberOpen, setAddMemberOpen] = useState(false);
@@ -86,26 +101,34 @@ export function TripWorkspacePage() {
   };
 
   const loadBundle = useCallback(async () => {
-    if (!tripId) return;
-    const data = await tripService.getTripBundle(tripId, user?.id);
-    setBundle(data);
-    setLoading(false);
-  }, [tripId, user?.id]);
+    if (!tripId || authLoading) return;
+    setLoadError(null);
+    try {
+      const data = await tripService.getTripBundle(tripId, user?.id);
+      setBundle(data);
+    } catch (error) {
+      setBundle(null);
+      setLoadError(getErrorMessage(error));
+    } finally {
+      setLoading(false);
+    }
+  }, [authLoading, tripId, user?.id]);
 
   useEffect(() => {
-    if (!user) {
+    if (tripId === DEMO_TRIP_ID && !authLoading && !user) {
       enterDemoMode();
     }
-  }, [user]);
+  }, [authLoading, enterDemoMode, tripId, user]);
 
   useEffect(() => {
+    if (authLoading) return;
     loadBundle();
     if (!tripId) return;
     const unsub = tripService.subscribeToTrip(tripId, () => {
       loadBundle();
     });
     return unsub;
-  }, [tripId, loadBundle]);
+  }, [authLoading, tripId, loadBundle]);
 
   const currentMember = useMemo(() => {
     if (!bundle) return null;
@@ -311,8 +334,11 @@ export function TripWorkspacePage() {
       <AppShell>
         <EmptyState
           icon={<MapPin className="h-6 w-6" />}
-          title="Trip not found"
-          description="You may not have access to this trip or the link is invalid."
+          title={loadError ? 'Unable to load trip' : 'Trip not found'}
+          description={
+            loadError ??
+            'You may not have access to this trip or the link is invalid.'
+          }
           action={<Button onClick={() => navigate('/dashboard')}>Back to Dashboard</Button>}
         />
       </AppShell>

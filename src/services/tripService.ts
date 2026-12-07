@@ -157,7 +157,11 @@ export const tripService = {
       supabase.from('activity_logs').select('*').eq('trip_id', tripId).order('created_at', { ascending: false }).limit(50),
     ]);
 
-    if (tripRes.error || !tripRes.data) return null;
+    if (tripRes.error) {
+      console.error('Failed to load trip bundle:', tripRes.error);
+      throw tripRes.error;
+    }
+    if (!tripRes.data) return null;
     const t = tripRes.data;
 
     const sharesByExpense = new Map<string, ExpenseShare[]>();
