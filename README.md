@@ -19,6 +19,23 @@ Built for the **GDG IIT Patna × Hack2Skill** hackathon.
 
 Group trips spread plans and expenses across chats, spreadsheets, and individual notes. TripSplit brings the itinerary, group membership, expense ledger, and settlement plan together. It handles multiple route stops, records when people join or leave, and calculates each member's share from persisted expense participation rather than retroactively changing old expenses.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="./screenshots/rajasthan-overview.png" alt="Rajasthan trip overview and live balances" width="220" /></td>
+    <td align="center"><img src="./screenshots/route-map.png" alt="Interactive Rajasthan route planner and map" width="220" /></td>
+    <td align="center"><img src="./screenshots/settlement-plan.png" alt="Minimized settlement plan in light mode" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Trip overview and balances</sub></td>
+    <td align="center"><sub>Interactive route map</sub></td>
+    <td align="center"><sub>Settlement plan — light mode</sub></td>
+  </tr>
+</table>
+
+**More views:** [Landing page](https://tripsplit-pi-jet.vercel.app/) · [Dashboard](https://tripsplit-pi-jet.vercel.app/dashboard) · [Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026). Expense-entry, analytics, and dark-mode settlement screenshots are still to be added.
+
 ## Core Implemented Features
 
 - **Trip and group management:** Create trips, assign Admin and Member roles, invite people with a join code or shareable link, and record member join and departure timestamps.
@@ -159,18 +176,6 @@ npm test
 15. Invitation status, expiry, and use-limit checks
 
 The Rajasthan Demo scenario verifies ₹12,600 in expenses and three settlement transfers totaling ₹4,900 owed to Aman.
-
-## Screenshots
-
-| Screen | Screenshot |
-|---|---|
-| Landing / Dashboard | Screenshot not supplied yet. [Open landing page](https://tripsplit-pi-jet.vercel.app/) · [Open dashboard](https://tripsplit-pi-jet.vercel.app/dashboard) |
-| Rajasthan Trip Overview / Balances | ![Rajasthan demo overview showing trip totals, balances, and activity](./screenshots/rajasthan-overview.png) |
-| Interactive Route Map | ![Rajasthan demo multi-stop route planner and Leaflet map](./screenshots/route-map.png) |
-| Participation-Aware Expense Entry | Screenshot not supplied yet. [Open the Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026) |
-| Analytics & Budgets | Screenshot not supplied yet. [Open the Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026) |
-| Minimized Settlement Plan — Light | ![Rajasthan demo minimized settlement plan in light mode](./screenshots/settlement-plan.png) |
-| Minimized Settlement Plan — Dark | Screenshot not supplied yet. [Open the Rajasthan demo workspace](https://tripsplit-pi-jet.vercel.app/trips/demo-rajasthan-trip-2026) |
 
 ## Built With / Tool Declaration
 
