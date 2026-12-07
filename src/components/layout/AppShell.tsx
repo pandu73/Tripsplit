@@ -23,19 +23,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-[#070B14]/85 backdrop-blur-md">
+    <div className="min-h-screen bg-background text-text-primary">
+      <header className="sticky top-0 z-40 border-b border-separator bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-glow">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-text-primary text-background shadow-card">
               <Compass className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+              <span className="text-base font-bold tracking-tight text-text-primary">
                 TripSplit
               </span>
               {isDemoSession && (
-                <Badge variant="amber" className="ml-2">
+                <Badge variant="warning" className="ml-2">
                   Demo Mode
                 </Badge>
               )}
@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-separator text-text-secondary hover:bg-surface-secondary"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>

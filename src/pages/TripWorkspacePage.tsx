@@ -360,7 +360,7 @@ export function TripWorkspacePage() {
   return (
     <AppShell>
       {toast && (
-        <div className="fixed bottom-20 sm:bottom-6 right-4 z-50 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-medium text-white shadow-xl">
+        <div className="fixed bottom-20 sm:bottom-6 right-4 z-50 rounded-xl bg-success px-4 py-2.5 text-xs font-medium text-on-primary shadow-raised">
           {toast}
         </div>
       )}
@@ -369,19 +369,19 @@ export function TripWorkspacePage() {
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-text-primary">
               {bundle.trip.name}
             </h1>
             <Badge
-              variant={bundle.trip.status === 'closed' ? 'slate' : 'emerald'}
+              variant={bundle.trip.status === 'closed' ? 'neutral' : 'success'}
             >
               {bundle.trip.status}
             </Badge>
-            <Badge variant="indigo">
+            <Badge variant="neutral">
               <Wifi className="h-3 w-3" /> Live Sync
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-text-secondary">
             {bundle.stops
               .sort((a, b) => a.position - b.position)
               .map((s) => s.name)
@@ -392,7 +392,7 @@ export function TripWorkspacePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={copyInviteLink}>
-            {copiedInvite ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedInvite ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
             Invite: <span className="font-mono">{activeInviteCode}</span>
           </Button>
           <Button size="sm" onClick={() => setExpenseModalOpen(true)}>
@@ -409,8 +409,8 @@ export function TripWorkspacePage() {
             onClick={() => setTab(t.id)}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               tab === t.id
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'
+                ? 'bg-primary text-on-primary shadow-card'
+                : 'bg-surface text-text-secondary border border-separator hover:border-primary'
             }`}
           >
             {t.icon}
@@ -424,38 +424,38 @@ export function TripWorkspacePage() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="p-4">
-              <p className="text-xs text-slate-500">Total Trip Cost</p>
-              <p className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-text-secondary">Total Trip Cost</p>
+              <p className="mt-1 font-mono text-xl font-bold text-text-primary">
                 {formatMoney(analytics.totalSpentPaise, bundle.trip.baseCurrency)}
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-text-secondary">
                 {analytics.expenseCount} recorded expenses
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-slate-500">Avg. per Member</p>
-              <p className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-text-secondary">Avg. per Member</p>
+              <p className="mt-1 font-mono text-xl font-bold text-text-primary">
                 {formatMoney(analytics.perPersonAveragePaise, bundle.trip.baseCurrency)}
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-text-secondary">
                 Across {bundle.members.length} members
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-slate-500">Route Stops</p>
-              <p className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+              <p className="text-xs text-text-secondary">Route Stops</p>
+              <p className="mt-1 text-xl font-bold text-text-primary">
                 {bundle.stops.length} cities
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">
+              <p className="mt-1 text-[11px] text-text-secondary">
                 {bundle.stops.length - 1} travel legs
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs text-slate-500">Settlement Transfers</p>
-              <p className="mt-1 text-xl font-bold text-emerald-500">
+              <p className="text-xs text-text-secondary">Settlement Transfers</p>
+              <p className="mt-1 text-xl font-bold text-success">
                 {settlements.length} needed
               </p>
-              <p className="mt-1 text-[11px] text-slate-500">Debt-simplified</p>
+              <p className="mt-1 text-[11px] text-text-secondary">Debt-simplified</p>
             </Card>
           </div>
 
@@ -463,12 +463,12 @@ export function TripWorkspacePage() {
             <div className="lg:col-span-7 space-y-4">
               <Card className="p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-text-primary">
                     Live Balances Snapshot
                   </h3>
                   <button
                     onClick={() => setTab('balances')}
-                    className="text-xs font-medium text-indigo-500 hover:underline"
+                    className="text-xs font-medium text-primary hover:underline"
                   >
                     Open Settlement Plan →
                   </button>
@@ -477,13 +477,13 @@ export function TripWorkspacePage() {
                   {balances.map((b) => (
                     <div
                       key={b.memberId}
-                      className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-[#0B1120] px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between rounded-xl bg-surface-secondary px-3.5 py-2.5 text-xs"
                     >
                       <div>
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-text-primary">
                           {b.displayName}
                         </span>
-                        <span className="ml-2 text-slate-500">
+                        <span className="ml-2 text-text-secondary">
                           Paid {formatMoney(b.paidPaise, bundle.trip.baseCurrency)} · Share{' '}
                           {formatMoney(b.consumedPaise, bundle.trip.baseCurrency)}
                         </span>
@@ -491,10 +491,10 @@ export function TripWorkspacePage() {
                       <span
                         className={`font-mono font-bold ${
                           b.netBalancePaise > 0
-                            ? 'text-emerald-500'
+                            ? 'text-success'
                             : b.netBalancePaise < 0
-                            ? 'text-rose-500'
-                            : 'text-slate-400'
+                            ? 'text-error'
+                            : 'text-text-secondary'
                         }`}
                       >
                         {formatMoney(b.netBalancePaise, bundle.trip.baseCurrency, {
@@ -530,10 +530,10 @@ export function TripWorkspacePage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-lg font-semibold text-text-primary">
                 Group Members & Participation Intervals
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Join and departure timestamps automatically control expense eligibility.
               </p>
             </div>
@@ -552,22 +552,22 @@ export function TripWorkspacePage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-semibold text-slate-900 dark:text-white">
+                        <h4 className="font-semibold text-text-primary">
                           {m.displayName}
                         </h4>
-                        <Badge variant={m.role === 'admin' ? 'indigo' : 'default'}>
+                        <Badge variant={m.role === 'admin' ? 'neutral' : 'default'}>
                           {m.role === 'admin' && <Shield className="h-3 w-3" />}
                           {m.role}
                         </Badge>
-                        <Badge variant={m.status === 'active' ? 'emerald' : 'amber'}>
+                        <Badge variant={m.status === 'active' ? 'success' : 'warning'}>
                           {m.status}
                         </Badge>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-text-secondary">
                         Joined: {new Date(m.joinedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                       </p>
                       {m.leftAt && (
-                        <p className="text-xs text-amber-500">
+                        <p className="text-xs text-warning">
                           Left: {new Date(m.leftAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
                         </p>
                       )}
@@ -575,14 +575,14 @@ export function TripWorkspacePage() {
 
                     {bal && (
                       <div className="text-right">
-                        <p className="text-[11px] text-slate-500">Net Balance</p>
+                        <p className="text-[11px] text-text-secondary">Net Balance</p>
                         <p
                           className={`font-mono text-sm font-bold ${
                             bal.netBalancePaise > 0
-                              ? 'text-emerald-500'
+                              ? 'text-success'
                               : bal.netBalancePaise < 0
-                              ? 'text-rose-500'
-                              : 'text-slate-400'
+                              ? 'text-error'
+                              : 'text-text-secondary'
                           }`}
                         >
                           {formatMoney(bal.netBalancePaise, bundle.trip.baseCurrency, {
@@ -594,13 +594,13 @@ export function TripWorkspacePage() {
                   </div>
 
                   {isAdmin && m.status === 'active' && m.role !== 'admin' && (
-                    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex justify-end">
+                    <div className="pt-2 border-t border-separator flex justify-end">
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => handleMarkLeft(m.id, m.displayName)}
                       >
-                        <UserMinus className="h-3.5 w-3.5 text-amber-500" /> Mark Departed Now
+                        <UserMinus className="h-3.5 w-3.5 text-warning" /> Mark Departed Now
                       </Button>
                     </div>
                   )}
@@ -616,10 +616,10 @@ export function TripWorkspacePage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-lg font-semibold text-text-primary">
                 Shared & Fixed Expenses
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Every expense persists its exact participant shares in integer paise.
               </p>
             </div>
@@ -642,18 +642,18 @@ export function TripWorkspacePage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-semibold text-slate-900 dark:text-white">
+                        <h4 className="font-semibold text-text-primary">
                           {exp.title}
                         </h4>
-                        <Badge variant="indigo" className="capitalize">
+                        <Badge variant="neutral" className="capitalize">
                           {exp.category}
                         </Badge>
-                        {exp.isFixedAdvance && <Badge variant="amber">Fixed Advance</Badge>}
-                        {exp.hasAdminOverride && <Badge variant="rose">Admin Override</Badge>}
+                        {exp.isFixedAdvance && <Badge variant="warning">Fixed Advance</Badge>}
+                        {exp.hasAdminOverride && <Badge variant="error">Admin Override</Badge>}
                       </div>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-1 text-xs text-text-secondary">
                         Paid by{' '}
-                        <strong className="text-slate-700 dark:text-slate-200">
+                        <strong className="text-text-primary">
                           {memberNameMap.get(exp.paidByMemberId) ?? 'Member'}
                         </strong>{' '}
                         · {new Date(exp.expenseDate).toLocaleDateString('en-IN', { dateStyle: 'medium' })} ·{' '}
@@ -661,19 +661,19 @@ export function TripWorkspacePage() {
                         {exp.shares.length}
                       </p>
                       {exp.description && (
-                        <p className="mt-1 text-xs text-slate-500">{exp.description}</p>
+                        <p className="mt-1 text-xs text-text-secondary">{exp.description}</p>
                       )}
                     </div>
-                    <p className="font-mono text-lg font-bold text-slate-900 dark:text-white">
+                    <p className="font-mono text-lg font-bold text-text-primary">
                       {formatMoney(exp.amountPaise, bundle.trip.baseCurrency)}
                     </p>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                  <div className="mt-3 flex flex-wrap gap-2 pt-3 border-t border-separator">
                     {exp.shares.map((s) => (
                       <span
                         key={s.memberId}
-                        className="rounded-lg bg-slate-100 dark:bg-[#0B1120] px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300"
+                        className="rounded-lg bg-surface-secondary px-2.5 py-1 text-[11px] font-medium text-text-primary"
                       >
                         {memberNameMap.get(s.memberId) ?? s.memberId}:{' '}
                         <strong className="font-mono">
@@ -724,14 +724,14 @@ export function TripWorkspacePage() {
       {tab === 'settings' && (
         <div className="space-y-4 max-w-2xl">
           <Card className="p-5 space-y-3">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-base font-semibold text-text-primary">
               Invitation & Access
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Share this code or link so friends can join mid-trip. Their exact join timestamp is recorded automatically.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 px-4 py-2 font-mono text-sm font-bold tracking-wider">
+              <div className="rounded-xl bg-surface-secondary border border-separator px-4 py-2 font-mono text-sm font-bold tracking-wider">
                 {activeInviteCode}
               </div>
               <Button size="sm" variant="secondary" onClick={copyInviteLink}>
@@ -741,15 +741,15 @@ export function TripWorkspacePage() {
           </Card>
 
           <Card className="p-5 space-y-3">
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-base font-semibold text-text-primary">
               End-of-Trip Closure
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Closing the trip marks it finalized and presents the complete end-of-trip analytics and minimum settlement plan.
             </p>
             <div className="flex flex-wrap gap-2">
               {isAdmin && bundle.trip.status !== 'closed' && (
-                <Button variant="amber" onClick={handleCloseTrip}>
+                <Button variant="danger" onClick={handleCloseTrip}>
                   <Flag className="h-4 w-4" /> Close Trip & Finalize Settlement
                 </Button>
               )}
@@ -788,7 +788,7 @@ export function TripWorkspacePage() {
       >
         <form onSubmit={handleAddMember} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Member Name *
             </label>
             <Input
@@ -799,7 +799,7 @@ export function TripWorkspacePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Joined Date & Time *
             </label>
             <Input
@@ -809,7 +809,7 @@ export function TripWorkspacePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Role
             </label>
             <Select

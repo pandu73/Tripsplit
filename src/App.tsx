@@ -13,7 +13,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070B14] text-slate-300 text-sm">
+      <div className="flex min-h-screen items-center justify-center bg-background text-text-secondary text-sm">
         Loading TripSplit...
       </div>
     );

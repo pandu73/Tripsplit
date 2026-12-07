@@ -15,7 +15,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0F172A] shadow-sm dark:shadow-card',
+        'rounded-2xl border border-separator bg-surface shadow-card',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ export function Card({
 }
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'amber';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -39,15 +39,12 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/20 disabled:opacity-50',
+      'bg-primary text-on-primary hover:bg-primary-pressed active:bg-primary-pressed',
     secondary:
-      'bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-700',
+      'bg-surface-secondary hover:bg-background text-text-primary border border-separator',
     ghost:
-      'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300',
-    danger:
-      'bg-rose-600 hover:bg-rose-500 text-white',
-    amber:
-      'bg-orange-500 hover:bg-orange-400 text-white shadow-sm shadow-orange-500/20',
+      'bg-transparent hover:bg-surface-secondary text-text-secondary',
+    danger: 'bg-error hover:bg-error/90 text-on-primary',
   };
   const sizes = {
     sm: 'h-8 px-3 text-xs rounded-lg',
@@ -57,7 +54,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-medium transition-all active:scale-[0.98] disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 font-medium transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-text-secondary disabled:border-transparent disabled:shadow-none disabled:opacity-100',
         variants[variant],
         sizes[size],
         className
@@ -74,17 +71,16 @@ export function Badge({
   className,
   children,
 }: {
-  variant?: 'default' | 'indigo' | 'emerald' | 'amber' | 'rose' | 'slate';
+  variant?: 'default' | 'neutral' | 'success' | 'warning' | 'error';
   className?: string;
   children: React.ReactNode;
 }) {
   const styles = {
-    default: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-    indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25',
-    emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25',
-    amber: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/25',
-    rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25',
-    slate: 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/20',
+    default: 'bg-surface-secondary text-text-secondary border border-separator',
+    neutral: 'bg-surface-secondary text-text-secondary border border-separator',
+    success: 'bg-success/10 text-success border border-success/25',
+    warning: 'bg-warning/10 text-warning border border-warning/25',
+    error: 'bg-error/10 text-error border border-error/25',
   };
   return (
     <span
@@ -106,7 +102,7 @@ export function Input({
   return (
     <input
       className={cn(
-        'w-full h-10 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1120] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition',
+        'w-full h-10 px-3.5 rounded-xl border border-separator bg-surface text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition',
         className
       )}
       {...props}
@@ -122,7 +118,7 @@ export function Select({
   return (
     <select
       className={cn(
-        'w-full h-10 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0B1120] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition',
+        'w-full h-10 px-3.5 rounded-xl border border-separator bg-surface text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition',
         className
       )}
       {...props}
@@ -147,19 +143,19 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0F172A]/95 px-5 py-4 backdrop-blur">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-overlay backdrop-blur-sm p-0 sm:p-4">
+      <div className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-separator bg-surface shadow-raised">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-separator bg-surface/95 px-5 py-4 backdrop-blur">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">{title}</h3>
+            <h3 className="text-base font-semibold text-text-primary">{title}</h3>
             {subtitle && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+              <p className="text-xs text-text-secondary mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+            className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-secondary hover:text-text-primary"
           >
             <X className="h-4 w-4" />
           </button>
@@ -174,7 +170,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800/80',
+        'animate-pulse rounded-xl bg-surface-secondary',
         className
       )}
     />
@@ -193,12 +189,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700/80 p-8 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-500">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-separator p-8 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-secondary text-text-secondary">
         {icon}
       </div>
-      <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h4>
-      <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">{description}</p>
+      <h4 className="text-sm font-semibold text-text-primary">{title}</h4>
+      <p className="mt-1 max-w-sm text-xs text-text-secondary">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

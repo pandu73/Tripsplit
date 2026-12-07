@@ -11,14 +11,14 @@ export const ALLOWED_TRAVEL_MODES: readonly TravelMode[] = [
 
 export const TRAVEL_MODE_META: Record<
   TravelMode,
-  { label: string; avgSpeedKmh: number; color: string }
+  { label: string; avgSpeedKmh: number }
 > = {
-  car: { label: 'Car / Cab', avgSpeedKmh: 55, color: '#3B82F6' },
-  bus: { label: 'Bus', avgSpeedKmh: 45, color: '#F97316' },
-  train: { label: 'Train', avgSpeedKmh: 65, color: '#6366F1' },
-  flight: { label: 'Flight', avgSpeedKmh: 650, color: '#06B6D4' },
-  bike: { label: 'Bike / Two-wheeler', avgSpeedKmh: 40, color: '#10B981' },
-  walking: { label: 'Walking', avgSpeedKmh: 5, color: '#A855F7' },
+  car: { label: 'Car / Cab', avgSpeedKmh: 55 },
+  bus: { label: 'Bus', avgSpeedKmh: 45 },
+  train: { label: 'Train', avgSpeedKmh: 65 },
+  flight: { label: 'Flight', avgSpeedKmh: 650 },
+  bike: { label: 'Bike / Two-wheeler', avgSpeedKmh: 40 },
+  walking: { label: 'Walking', avgSpeedKmh: 5 },
 };
 
 export class ConcurrencyConflictError extends Error {

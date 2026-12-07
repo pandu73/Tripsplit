@@ -72,10 +72,10 @@ export function DashboardPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-bold text-text-primary">
               Welcome back, {user?.displayName ?? 'Traveler'}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Manage active multi-stop trips, live balances, and group settlements.
             </p>
           </div>
@@ -94,14 +94,14 @@ export function DashboardPage() {
         {/* KPI Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
               <span>Your Trips</span>
-              <MapPin className="h-4 w-4 text-indigo-500" />
+              <MapPin className="h-4 w-4 text-text-secondary" />
             </div>
-            <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="mt-2 text-2xl font-bold text-text-primary">
               {bundles.length}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-text-secondary">
               {bundles.filter((b) => b.trip.status === 'active').length} active ·{' '}
               {bundles.filter((b) => b.trip.status === 'closed' || b.trip.status === 'completed').length}{' '}
               closed
@@ -109,33 +109,33 @@ export function DashboardPage() {
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
               <span>Total Tracked Spending</span>
-              <Wallet className="h-4 w-4 text-blue-500" />
+              <Wallet className="h-4 w-4 text-text-secondary" />
             </div>
-            <p className="mt-2 font-mono text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="mt-2 font-mono text-2xl font-bold text-text-primary">
               {formatMoney(totalSpentPaise, 'INR')}
             </p>
-            <p className="mt-1 text-xs text-slate-500">Exact integer paise ledger</p>
+            <p className="mt-1 text-xs text-text-secondary">Exact integer paise ledger</p>
           </Card>
 
           <Card className="p-5">
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
               <span>Your Net Position</span>
-              <Users className="h-4 w-4 text-emerald-500" />
+              <Users className="h-4 w-4 text-success" />
             </div>
             <p
               className={`mt-2 font-mono text-2xl font-bold ${
                 myNetPaise > 0
-                  ? 'text-emerald-500'
+                  ? 'text-success'
                   : myNetPaise < 0
-                  ? 'text-rose-500'
-                  : 'text-slate-400'
+                  ? 'text-error'
+                  : 'text-text-secondary'
               }`}
             >
               {formatMoney(myNetPaise, 'INR', { showSign: true })}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-text-secondary">
               {myNetPaise >= 0 ? 'You are owed across trips' : 'You owe across trips'}
             </p>
           </Card>
@@ -153,16 +153,16 @@ export function DashboardPage() {
               const spent = b.expenses.reduce((s, e) => s + e.amountPaise, 0);
               return (
                 <Link key={b.trip.id} to={`/trips/${b.trip.id}`}>
-                  <Card className="p-5 h-full hover:border-indigo-500/50 transition group">
+                  <Card className="p-5 h-full hover:border-primary transition group">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-500 transition">
+                          <h3 className="text-base font-bold text-text-primary group-hover:text-primary transition">
                             {b.trip.name}
                           </h3>
-                          {b.trip.isDemo && <Badge variant="amber">Demo</Badge>}
+                          {b.trip.isDemo && <Badge variant="warning">Demo</Badge>}
                         </div>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-text-secondary">
                           {b.stops
                             .sort((x, y) => x.position - y.position)
                             .map((s) => s.name)
@@ -172,17 +172,17 @@ export function DashboardPage() {
                       <Badge
                         variant={
                           b.trip.status === 'active'
-                            ? 'emerald'
+                            ? 'success'
                             : b.trip.status === 'closed'
-                            ? 'slate'
-                            : 'indigo'
+                            ? 'neutral'
+                            : 'neutral'
                         }
                       >
                         {b.trip.status}
                       </Badge>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-text-secondary">
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5" />
                         {b.trip.startDate} to {b.trip.endDate}
@@ -193,14 +193,14 @@ export function DashboardPage() {
                       </span>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+                    <div className="mt-4 pt-3 border-t border-separator flex items-center justify-between">
                       <div>
-                        <p className="text-[11px] text-slate-500">Total Spend</p>
-                        <p className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                        <p className="text-[11px] text-text-secondary">Total Spend</p>
+                        <p className="font-mono text-sm font-bold text-text-primary">
                           {formatMoney(spent, b.trip.baseCurrency)}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-500">
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
                         Open Workspace <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -220,10 +220,10 @@ export function DashboardPage() {
       >
         <form onSubmit={handleJoin} className="space-y-4">
           {joinError && (
-            <p className="rounded-xl bg-rose-500/10 p-3 text-xs text-rose-500">{joinError}</p>
+            <p className="rounded-xl bg-error/10 p-3 text-xs text-error">{joinError}</p>
           )}
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Invitation Join Code
             </label>
             <Input

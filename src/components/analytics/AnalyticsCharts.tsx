@@ -20,12 +20,12 @@ import { formatMoney, paiseToRupees, type TripAnalytics } from '@/lib/finance';
 import { Badge, Card, EmptyState } from '@/components/ui/primitives';
 
 const CATEGORY_COLORS: Record<string, string> = {
-  stay: '#4F46E5',
-  food: '#F97316',
-  transport: '#3B82F6',
-  activities: '#10B981',
-  shopping: '#EC4899',
-  other: '#64748B',
+  stay: 'var(--chart-1)',
+  food: 'var(--chart-2)',
+  transport: 'var(--chart-3)',
+  activities: 'var(--chart-4)',
+  shopping: 'var(--chart-5)',
+  other: 'var(--chart-6)',
 };
 
 interface AnalyticsChartsProps {
@@ -72,20 +72,20 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h4 className="text-sm font-semibold text-text-primary">
                 Trip Budget Intelligence
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Real-time budget progress across overall and category caps
               </p>
             </div>
             <Badge
               variant={
                 analytics.overallBudgetStatus.status === 'exceeded'
-                  ? 'rose'
+                  ? 'error'
                   : analytics.overallBudgetStatus.status === 'warning'
-                  ? 'amber'
-                  : 'emerald'
+                  ? 'warning'
+                  : 'success'
               }
             >
               {analytics.overallBudgetStatus.usedPercent}% of{' '}
@@ -93,14 +93,14 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
             </Badge>
           </div>
 
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-secondary">
             <div
               className={`h-full rounded-full transition-all ${
                 analytics.overallBudgetStatus.status === 'exceeded'
-                  ? 'bg-rose-500'
+                  ? 'bg-error'
                   : analytics.overallBudgetStatus.status === 'warning'
-                  ? 'bg-orange-500'
-                  : 'bg-indigo-500'
+                  ? 'bg-warning'
+                  : 'bg-text-primary'
               }`}
               style={{
                 width: `${Math.min(100, analytics.overallBudgetStatus.usedPercent ?? 0)}%`,
@@ -116,22 +116,22 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
                 return (
                   <div
                     key={cat.category}
-                    className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1120] p-3"
+                    className="rounded-xl border border-separator bg-surface-secondary p-3"
                   >
                     <div className="flex items-center justify-between text-xs">
-                      <span className="capitalize font-medium text-slate-800 dark:text-slate-200">
+                      <span className="capitalize font-medium text-text-primary">
                         {cat.category}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] text-text-secondary">
                         {pct}%
                       </span>
                     </div>
-                    <p className="mt-1 font-mono text-xs text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 font-mono text-xs text-text-secondary">
                       {formatMoney(cat.totalPaise, currency)} /{' '}
                       {formatMoney(cat.budgetLimitPaise!, currency)}
                     </p>
                     {cat.budgetStatus === 'exceeded' && (
-                      <p className="mt-1 flex items-center gap-1 text-[11px] text-rose-500">
+                      <p className="mt-1 flex items-center gap-1 text-[11px] text-error">
                         <AlertTriangle className="h-3 w-3" /> Over budget
                       </p>
                     )}
@@ -145,7 +145,7 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Category Breakdown */}
         <Card className="p-5">
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+          <h4 className="text-sm font-semibold text-text-primary mb-4">
             Category-Wise Breakdown
           </h4>
           <div className="h-64">
@@ -164,7 +164,7 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
                   {categoryData.map((entry) => (
                     <Cell
                       key={entry.key}
-                      fill={CATEGORY_COLORS[entry.key] ?? '#64748B'}
+                      fill={CATEGORY_COLORS[entry.key] ?? 'var(--chart-6)'}
                     />
                   ))}
                 </Pie>
@@ -172,6 +172,12 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
                   formatter={(value: number) =>
                     formatMoney(Math.round(value * 100), currency)
                   }
+                  contentStyle={{
+                    backgroundColor: 'rgb(var(--color-surface))',
+                    border: '1px solid var(--color-separator)',
+                    borderRadius: 12,
+                    color: 'rgb(var(--color-text-primary))',
+                  }}
                 />
                 <Legend />
               </PieChart>
@@ -181,33 +187,44 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
 
         {/* Day-wise Spending Trend */}
         <Card className="p-5">
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+          <h4 className="text-sm font-semibold text-text-primary mb-4">
             Day-Wise Spending Trend
           </h4>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={dailyData}>
-                <defs>
-                  <linearGradient id="spendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" opacity={0.35} />
-                <XAxis dataKey="date" stroke="#94A3B8" fontSize={12} />
-                <YAxis stroke="#94A3B8" fontSize={12} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--color-separator)"
+                />
+                <XAxis
+                  dataKey="date"
+                  stroke="rgb(var(--color-text-secondary))"
+                  fontSize={12}
+                />
+                <YAxis
+                  stroke="rgb(var(--color-text-secondary))"
+                  fontSize={12}
+                />
                 <Tooltip
                   formatter={(value: number) =>
                     formatMoney(Math.round(value * 100), currency)
                   }
+                  contentStyle={{
+                    backgroundColor: 'rgb(var(--color-surface))',
+                    border: '1px solid var(--color-separator)',
+                    borderRadius: 12,
+                    color: 'rgb(var(--color-text-primary))',
+                  }}
                 />
                 <Area
                   type="monotone"
                   dataKey="spent"
                   name="Daily Spend"
-                  stroke="#4F46E5"
+                  stroke="var(--chart-1)"
                   strokeWidth={2.5}
-                  fill="url(#spendGrad)"
+                  fill="var(--chart-1)"
+                  fillOpacity={0.12}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -217,23 +234,43 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
 
       {/* Paid vs Consumed */}
       <Card className="p-5">
-        <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">
+        <h4 className="text-sm font-semibold text-text-primary mb-4">
           Paid vs. Actual Consumed Spend per Member
         </h4>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={memberData} barGap={6}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" opacity={0.35} />
-              <XAxis dataKey="name" stroke="#94A3B8" fontSize={12} />
-              <YAxis stroke="#94A3B8" fontSize={12} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="var(--color-separator)"
+              />
+              <XAxis
+                dataKey="name"
+                stroke="rgb(var(--color-text-secondary))"
+                fontSize={12}
+              />
+              <YAxis
+                stroke="rgb(var(--color-text-secondary))"
+                fontSize={12}
+              />
               <Tooltip
                 formatter={(value: number) =>
                   formatMoney(Math.round(value * 100), currency)
                 }
+                contentStyle={{
+                  backgroundColor: 'rgb(var(--color-surface))',
+                  border: '1px solid var(--color-separator)',
+                  borderRadius: 12,
+                  color: 'rgb(var(--color-text-primary))',
+                }}
               />
               <Legend />
-              <Bar dataKey="Paid" fill="#3B82F6" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Consumed" fill="#F97316" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="Paid" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
+              <Bar
+                dataKey="Consumed"
+                fill="var(--chart-2)"
+                radius={[6, 6, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>

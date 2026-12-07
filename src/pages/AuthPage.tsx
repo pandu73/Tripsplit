@@ -54,21 +54,21 @@ export function AuthPage() {
       <div className="mx-auto max-w-md py-10">
         <Card className="p-6 sm:p-8">
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white mb-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-text-primary text-background mb-3">
               <Compass className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold text-text-primary">
               {mode === 'signin'
                 ? 'Sign in to TripSplit'
                 : mode === 'signup'
                 ? 'Create your account'
                 : 'Reset password'}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Every journey. Every rupee. Fairly split.
             </p>
             {!isSupabaseConfigured && (
-              <Badge variant="amber" className="mt-2">
+              <Badge variant="warning" className="mt-2">
                 Supabase env not set — Interactive Demo Mode active
               </Badge>
             )}
@@ -78,8 +78,8 @@ export function AuthPage() {
             <div
               className={`mb-4 rounded-xl p-3 text-xs ${
                 status.type === 'error'
-                  ? 'bg-rose-500/10 text-rose-500 border border-rose-500/25'
-                  : 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/25'
+                  ? 'bg-error/10 text-error border border-error/30'
+                  : 'bg-success/10 text-success border border-success/25'
               }`}
             >
               {status.text}
@@ -89,11 +89,11 @@ export function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Display Name
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <User className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                   <Input
                     required
                     className="pl-9"
@@ -106,11 +106,11 @@ export function AuthPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                 <Input
                   required
                   type="email"
@@ -124,11 +124,11 @@ export function AuthPage() {
 
             {mode !== 'reset' && (
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Password
                 </label>
                 <div className="relative">
-                  <KeyRound className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                  <KeyRound className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                   <Input
                     required
                     minLength={6}
@@ -153,26 +153,26 @@ export function AuthPage() {
             </Button>
           </form>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
             {mode === 'signin' ? (
               <>
-                <button onClick={() => setMode('signup')} className="hover:text-indigo-400">
+                <button onClick={() => setMode('signup')} className="hover:text-primary">
                   Need an account? Sign up
                 </button>
-                <button onClick={() => setMode('reset')} className="hover:text-indigo-400">
+                <button onClick={() => setMode('reset')} className="hover:text-primary">
                   Forgot password?
                 </button>
               </>
             ) : (
-              <button onClick={() => setMode('signin')} className="hover:text-indigo-400">
+              <button onClick={() => setMode('signin')} className="hover:text-primary">
                 Back to Sign In
               </button>
             )}
           </div>
 
-          <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <div className="mt-6 pt-5 border-t border-separator">
             <Button
-              variant="amber"
+              variant="primary"
               className="w-full"
               onClick={() => {
                 enterDemoMode();

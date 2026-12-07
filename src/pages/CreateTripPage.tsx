@@ -61,28 +61,28 @@ export function CreateTripPage() {
       <div className="mx-auto max-w-xl space-y-5">
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-indigo-400"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </button>
 
         <Card className="p-6 sm:p-8">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold text-text-primary">
             Create a New Group Trip
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             You will automatically become Trip Admin and receive a shareable join code.
           </p>
 
           {error && (
-            <div className="mt-4 rounded-xl bg-rose-500/10 p-3 text-xs text-rose-500">
+            <div className="mt-4 rounded-xl bg-error/10 p-3 text-xs text-error">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Trip Name *
               </label>
               <Input
@@ -95,7 +95,7 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Origin City *
                 </label>
                 <Input
@@ -106,7 +106,7 @@ export function CreateTripPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Final Destination *
                 </label>
                 <Input
@@ -120,7 +120,7 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Start Date *
                 </label>
                 <Input
@@ -131,7 +131,7 @@ export function CreateTripPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   End Date *
                 </label>
                 <Input
@@ -145,7 +145,7 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Base Currency
                 </label>
                 <Select
@@ -161,7 +161,7 @@ export function CreateTripPage() {
                 </Select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-medium text-text-secondary mb-1">
                   Overall Budget (optional)
                 </label>
                 <Input

@@ -68,17 +68,17 @@ export function SettlementView({
     <div className="space-y-6">
       {/* Live Balances Table */}
       <Card className="overflow-hidden">
-        <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-4">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+        <div className="border-b border-separator px-5 py-4">
+          <h3 className="text-base font-semibold text-text-primary">
             Member Ledger & Net Balances
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-text-secondary">
             Net Balance = Total Paid − Actual Consumed (adjusted for confirmed settlements)
           </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 dark:bg-[#0B1120] text-xs uppercase text-slate-500 dark:text-slate-400">
+            <thead className="bg-surface-secondary text-xs uppercase text-text-secondary">
               <tr>
                 <th className="px-5 py-3">Member</th>
                 <th className="px-5 py-3 text-right">Paid</th>
@@ -86,31 +86,31 @@ export function SettlementView({
                 <th className="px-5 py-3 text-right">Net Balance</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+            <tbody className="divide-y divide-separator">
               {balances.map((b) => (
-                <tr key={b.memberId} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                  <td className="px-5 py-3.5 font-medium text-slate-900 dark:text-white">
+                <tr key={b.memberId} className="hover:bg-surface-secondary">
+                  <td className="px-5 py-3.5 font-medium text-text-primary">
                     {b.displayName}
                     {b.status === 'left' && (
-                      <Badge variant="slate" className="ml-2">
+                      <Badge variant="neutral" className="ml-2">
                         Departed
                       </Badge>
                     )}
                   </td>
-                  <td className="px-5 py-3.5 text-right font-mono text-slate-700 dark:text-slate-300">
+                  <td className="px-5 py-3.5 text-right font-mono text-text-primary">
                     {formatMoney(b.paidPaise, currency)}
                   </td>
-                  <td className="px-5 py-3.5 text-right font-mono text-slate-700 dark:text-slate-300">
+                  <td className="px-5 py-3.5 text-right font-mono text-text-primary">
                     {formatMoney(b.consumedPaise, currency)}
                   </td>
                   <td className="px-5 py-3.5 text-right font-mono font-semibold">
                     <span
                       className={
                         b.netBalancePaise > 0
-                          ? 'text-emerald-500'
+                          ? 'text-success'
                           : b.netBalancePaise < 0
-                          ? 'text-rose-500'
-                          : 'text-slate-400'
+                          ? 'text-error'
+                          : 'text-text-secondary'
                       }
                     >
                       {formatMoney(b.netBalancePaise, currency, { showSign: true })}
@@ -127,14 +127,14 @@ export function SettlementView({
       <div>
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-base font-semibold text-text-primary">
               Minimized Settlement Plan
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Deterministic debt simplification eliminates circular debts into the fewest transfers.
             </p>
           </div>
-          <Badge variant="indigo">
+          <Badge variant="neutral">
             {instructions.length} {instructions.length === 1 ? 'transfer' : 'transfers'}
           </Badge>
         </div>
@@ -165,19 +165,19 @@ export function SettlementView({
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                      <span className="rounded-lg bg-rose-500/15 px-2.5 py-1 text-rose-500">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                      <span className="rounded-lg bg-error/15 px-2.5 py-1 text-error">
                         {inst.fromName}
                       </span>
-                      <ArrowRight className="h-4 w-4 text-slate-400" />
-                      <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-500">
+                      <ArrowRight className="h-4 w-4 text-text-secondary" />
+                      <span className="rounded-lg bg-success/15 px-2.5 py-1 text-success">
                         {inst.toName}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <span className="font-mono text-base font-bold text-slate-900 dark:text-white mr-2">
+                    <span className="font-mono text-base font-bold text-text-primary mr-2">
                       {formatMoney(inst.amountPaise, currency)}
                     </span>
 
@@ -188,7 +188,7 @@ export function SettlementView({
                     >
                       {copiedId === key ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-500" /> Copied
+                          <Check className="h-3.5 w-3.5 text-success" /> Copied
                         </>
                       ) : (
                         <>
@@ -200,7 +200,7 @@ export function SettlementView({
                     {upiLink && (
                       <a
                         href={upiLink}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 px-3 text-xs font-medium text-orange-600 dark:text-orange-300 hover:bg-orange-500/25 transition"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-warning/15 border border-warning/30 px-3 text-xs font-medium text-warning hover:bg-warning/25 transition"
                       >
                         Pay via UPI <ExternalLink className="h-3 w-3" />
                       </a>
@@ -220,25 +220,25 @@ export function SettlementView({
       {/* Settlement History */}
       {history.length > 0 && (
         <Card className="p-5">
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">
+          <h4 className="text-sm font-semibold text-text-primary mb-3">
             Settlement History
           </h4>
           <div className="space-y-2">
             {history.map((h) => (
               <div
                 key={h.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 dark:bg-[#0B1120] px-3.5 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-secondary px-3.5 py-2.5 text-xs"
               >
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span className="font-medium text-text-primary">
                     {memberName(h.fromMemberId)} paid {memberName(h.toMemberId)}
                   </span>
                   {h.referenceNote && (
-                    <span className="text-slate-500">({h.referenceNote})</span>
+                    <span className="text-text-secondary">({h.referenceNote})</span>
                   )}
                 </div>
-                <span className="font-mono font-semibold text-emerald-500">
+                <span className="font-mono font-semibold text-success">
                   {formatMoney(h.amountPaise, currency)}
                 </span>
               </div>
@@ -258,11 +258,11 @@ export function SettlementView({
         }
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-300">
+          <p className="text-xs text-text-secondary">
             Recording this payment will immediately update both members&apos; live balances and add an entry to the trip audit log.
           </p>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               UPI Reference / Note (optional)
             </label>
             <Input

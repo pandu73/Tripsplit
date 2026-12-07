@@ -86,32 +86,32 @@ function SortableStopCard({
 
   return (
     <div ref={setNodeRef} style={style}>
-      <Card className="p-4 hover:border-indigo-500/40 transition">
+      <Card className="p-4">
         <div className="flex items-start gap-3">
           <button
             {...attributes}
             {...listeners}
             aria-label={`Drag to reorder ${stop.name}`}
-            className="mt-1 cursor-grab rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 active:cursor-grabbing"
+            className="mt-1 cursor-grab rounded-lg p-1 text-text-secondary hover:bg-surface-secondary active:cursor-grabbing"
           >
             <GripVertical className="h-4 w-4" />
           </button>
 
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-text-primary text-xs font-bold text-background">
             {index + 1}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <h4 className="font-semibold text-slate-900 dark:text-white">{stop.name}</h4>
+                <h4 className="font-semibold text-text-primary">{stop.name}</h4>
                 <Badge
                   variant={
                     stop.stopType === 'origin'
-                      ? 'emerald'
+                      ? 'success'
                       : stop.stopType === 'destination'
-                      ? 'amber'
-                      : 'indigo'
+                      ? 'warning'
+                      : 'neutral'
                   }
                 >
                   {stop.stopType}
@@ -121,7 +121,7 @@ function SortableStopCard({
                 <button
                   onClick={() => onDelete(stop.id)}
                   aria-label={`Remove ${stop.name}`}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-500"
+                  className="rounded-lg p-1.5 text-text-secondary hover:bg-error/10 hover:text-error"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -129,34 +129,34 @@ function SortableStopCard({
             </div>
 
             {stop.durationHours != null && (
-              <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 inline-flex items-center gap-1 text-xs text-text-secondary">
                 <Clock className="h-3 w-3" /> Planned stay: {stop.durationHours} hrs
               </p>
             )}
 
             {stop.notes && (
-              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{stop.notes}</p>
+              <p className="mt-1.5 text-xs text-text-secondary">{stop.notes}</p>
             )}
 
             {((stop.suggestedPlaces && stop.suggestedPlaces.length > 0) ||
               (stop.suggestedFood && stop.suggestedFood.length > 0)) && (
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200/70 dark:border-slate-800/80">
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-surface-secondary p-2.5 border border-separator">
                 {stop.suggestedPlaces && stop.suggestedPlaces.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-500">
+                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                       <Compass className="h-3 w-3" /> Places to Visit
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                    <p className="mt-0.5 text-xs text-text-secondary">
                       {stop.suggestedPlaces.join(' · ')}
                     </p>
                   </div>
                 )}
                 {stop.suggestedFood && stop.suggestedFood.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-orange-500">
+                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-warning">
                       <Utensils className="h-3 w-3" /> Local Food
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                    <p className="mt-0.5 text-xs text-text-secondary">
                       {stop.suggestedFood.join(' · ')}
                     </p>
                   </div>
@@ -168,8 +168,8 @@ function SortableStopCard({
       </Card>
 
       {index < total - 1 && (
-        <div className="ml-8 my-2 flex flex-wrap items-center gap-2 border-l-2 border-dashed border-indigo-500/40 pl-5 py-1.5">
-          <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+        <div className="ml-8 my-2 flex flex-wrap items-center gap-2 border-l-2 border-dashed border-separator pl-5 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl bg-surface-secondary px-2.5 py-1 text-xs font-medium text-text-primary">
             {MODE_ICONS[mode]}
             <select
               value={mode}
@@ -178,20 +178,20 @@ function SortableStopCard({
               className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
             >
               {ALLOWED_TRAVEL_MODES.map((m) => (
-                <option key={m} value={m} className="bg-slate-900 text-white">
+                <option key={m} value={m} className="bg-surface-secondary text-text-primary">
                   {TRAVEL_MODE_META[m].label}
                 </option>
               ))}
             </select>
           </div>
           {distKm != null && estHours != null && (
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="text-[11px] text-text-secondary">
               ~{distKm} km · ~{estHours} hrs
             </span>
           )}
           <button
             onClick={() => onInsertAfter(index + 1)}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10"
           >
             <Plus className="h-3 w-3" /> Insert Stop Here
           </button>
@@ -282,10 +282,10 @@ export function RoutePlanner({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+          <h3 className="text-lg font-semibold text-text-primary">
             Multi-Stop Route Planner
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-text-secondary">
             Drag handles to reorder stops, insert intermediate cities, or switch travel modes per leg.
           </p>
         </div>
@@ -323,7 +323,7 @@ export function RoutePlanner({
       >
         <form onSubmit={handleSaveStop} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Stop / City Name *
             </label>
             <Input
@@ -336,7 +336,7 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Latitude (optional)
               </label>
               <Input
@@ -348,7 +348,7 @@ export function RoutePlanner({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Longitude (optional)
               </label>
               <Input
@@ -363,7 +363,7 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Travel Mode to Next Stop
               </label>
               <Select value={mode} onChange={(e) => setMode(e.target.value as TravelMode)}>
@@ -375,7 +375,7 @@ export function RoutePlanner({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-secondary mb-1">
                 Planned Stay (hours)
               </label>
               <Input
@@ -390,7 +390,7 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-secondary mb-1">
               Notes
             </label>
             <Input

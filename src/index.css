@@ -2,13 +2,122 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --color-background: 245 246 248;
+  --color-surface: 255 255 255;
+  --color-surface-secondary: 235 236 240;
+  --color-text-primary: 48 49 54;
+  --color-text-secondary: 107 109 118;
+  --color-separator: rgba(48, 49, 54, 0.14);
+  --color-primary: 5 114 236;
+  --color-primary-pressed: 3 100 211;
+  --color-on-primary: 255 255 255;
+  --color-error: 217 45 32;
+  --color-success: 18 145 90;
+  --color-warning: 217 119 6;
+  --color-overlay: rgba(48, 49, 54, 0.55);
+  --chart-1: rgb(var(--color-text-primary));
+  --chart-2: rgb(var(--color-text-secondary));
+  --chart-3: rgb(var(--color-text-primary) / 0.72);
+  --chart-4: rgb(var(--color-text-secondary) / 0.72);
+  --chart-5: rgb(var(--color-text-primary) / 0.48);
+  --chart-6: rgb(var(--color-text-secondary) / 0.48);
+  --shadow-card: 0 1px 3px 0 rgba(48, 49, 54, 0.08), 0 1px 2px -1px rgba(48, 49, 54, 0.08);
+  --shadow-raised: 0 20px 25px -5px rgba(48, 49, 54, 0.16), 0 8px 10px -6px rgba(48, 49, 54, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --color-background: 23 24 27;
+    --color-surface: 35 36 40;
+    --color-surface-secondary: 48 49 54;
+    --color-text-primary: 255 255 255;
+    --color-text-secondary: 165 167 176;
+    --color-separator: rgba(255, 255, 255, 0.12);
+    --color-primary: 61 142 245;
+    --color-primary-pressed: 5 114 236;
+    --color-on-primary: 255 255 255;
+    --color-error: 255 107 99;
+    --color-success: 52 211 153;
+    --color-warning: 255 176 32;
+    --color-overlay: rgba(0, 0, 0, 0.65);
+    --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.28), 0 1px 2px -1px rgba(0, 0, 0, 0.24);
+    --shadow-raised: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.32);
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: 23 24 27;
+  --color-surface: 35 36 40;
+  --color-surface-secondary: 48 49 54;
+  --color-text-primary: 255 255 255;
+  --color-text-secondary: 165 167 176;
+  --color-separator: rgba(255, 255, 255, 0.12);
+  --color-primary: 61 142 245;
+  --color-primary-pressed: 5 114 236;
+  --color-on-primary: 255 255 255;
+  --color-error: 255 107 99;
+  --color-success: 52 211 153;
+  --color-warning: 255 176 32;
+  --color-overlay: rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.28), 0 1px 2px -1px rgba(0, 0, 0, 0.24);
+  --shadow-raised: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.32);
+}
+
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: rgb(var(--color-background));
+    color: rgb(var(--color-text-primary));
+  }
+
+  ::selection {
+    background-color: rgb(var(--color-primary) / 0.2);
   }
 }
 
 .leaflet-container {
   z-index: 10;
   font-family: 'Inter', system-ui, sans-serif;
+  background-color: rgb(var(--color-surface-secondary));
+}
+
+.tripsplit-marker {
+  background: transparent;
+  border: 0;
+}
+
+.tripsplit-marker__badge {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgb(var(--color-surface));
+  border-radius: 9999px;
+  background-color: rgb(var(--color-text-primary));
+  color: rgb(var(--color-background));
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-text-primary));
+}
+
+.leaflet-popup-content-wrapper {
+  box-shadow: var(--shadow-raised);
+}
+
+.tripsplit-popup__type {
+  color: rgb(var(--color-text-secondary));
 }
