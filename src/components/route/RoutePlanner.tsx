@@ -1,0 +1,415 @@
+import React, { useState } from 'react';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+  Bike,
+  Bus,
+  Car,
+  Clock,
+  Compass,
+  Footprints,
+  GripVertical,
+  Plane,
+  Plus,
+  Train,
+  Trash2,
+  Utensils,
+} from 'lucide-react';
+import type { TravelMode, TripBundle, TripStop } from '@/types/domain';
+import {
+  ALLOWED_TRAVEL_MODES,
+  estimateDistanceKm,
+  TRAVEL_MODE_META,
+} from '@/lib/finance';
+import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui/primitives';
+import { RouteMap } from '@/components/maps/RouteMap';
+
+const MODE_ICONS: Record<TravelMode, React.ReactNode> = {
+  car: <Car className="h-3.5 w-3.5" />,
+  bus: <Bus className="h-3.5 w-3.5" />,
+  train: <Train className="h-3.5 w-3.5" />,
+  flight: <Plane className="h-3.5 w-3.5" />,
+  bike: <Bike className="h-3.5 w-3.5" />,
+  walking: <Footprints className="h-3.5 w-3.5" />,
+};
+
+interface SortableStopCardProps {
+  stop: TripStop;
+  nextStop?: TripStop;
+  index: number;
+  total: number;
+  onChangeMode: (stopId: string, mode: TravelMode) => void;
+  onInsertAfter: (index: number) => void;
+  onDelete: (stopId: string) => void;
+}
+
+function SortableStopCard({
+  stop,
+  nextStop,
+  index,
+  total,
+  onChangeMode,
+  onInsertAfter,
+  onDelete,
+}: SortableStopCardProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id: stop.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.65 : 1,
+  };
+
+  const distKm = nextStop
+    ? estimateDistanceKm(stop.latitude, stop.longitude, nextStop.latitude, nextStop.longitude)
+    : null;
+  const mode = stop.travelModeToNext ?? 'car';
+  const estHours =
+    distKm != null
+      ? Math.max(0.5, Math.round((distKm / TRAVEL_MODE_META[mode].avgSpeedKmh) * 10) / 10)
+      : null;
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <Card className="p-4 hover:border-indigo-500/40 transition">
+        <div className="flex items-start gap-3">
+          <button
+            {...attributes}
+            {...listeners}
+            aria-label={`Drag to reorder ${stop.name}`}
+            className="mt-1 cursor-grab rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 active:cursor-grabbing"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+            {index + 1}
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h4 className="font-semibold text-slate-900 dark:text-white">{stop.name}</h4>
+                <Badge
+                  variant={
+                    stop.stopType === 'origin'
+                      ? 'emerald'
+                      : stop.stopType === 'destination'
+                      ? 'amber'
+                      : 'indigo'
+                  }
+                >
+                  {stop.stopType}
+                </Badge>
+              </div>
+              {total > 2 && (
+                <button
+                  onClick={() => onDelete(stop.id)}
+                  aria-label={`Remove ${stop.name}`}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/10 hover:text-rose-500"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {stop.durationHours != null && (
+              <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                <Clock className="h-3 w-3" /> Planned stay: {stop.durationHours} hrs
+              </p>
+            )}
+
+            {stop.notes && (
+              <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{stop.notes}</p>
+            )}
+
+            {((stop.suggestedPlaces && stop.suggestedPlaces.length > 0) ||
+              (stop.suggestedFood && stop.suggestedFood.length > 0)) && (
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-slate-50 dark:bg-[#0B1120] p-2.5 border border-slate-200/70 dark:border-slate-800/80">
+                {stop.suggestedPlaces && stop.suggestedPlaces.length > 0 && (
+                  <div>
+                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-500">
+                      <Compass className="h-3 w-3" /> Places to Visit
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                      {stop.suggestedPlaces.join(' · ')}
+                    </p>
+                  </div>
+                )}
+                {stop.suggestedFood && stop.suggestedFood.length > 0 && (
+                  <div>
+                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-orange-500">
+                      <Utensils className="h-3 w-3" /> Local Food
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                      {stop.suggestedFood.join(' · ')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </Card>
+
+      {index < total - 1 && (
+        <div className="ml-8 my-2 flex flex-wrap items-center gap-2 border-l-2 border-dashed border-indigo-500/40 pl-5 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+            {MODE_ICONS[mode]}
+            <select
+              value={mode}
+              onChange={(e) => onChangeMode(stop.id, e.target.value as TravelMode)}
+              aria-label={`Travel mode from ${stop.name}`}
+              className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
+            >
+              {ALLOWED_TRAVEL_MODES.map((m) => (
+                <option key={m} value={m} className="bg-slate-900 text-white">
+                  {TRAVEL_MODE_META[m].label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {distKm != null && estHours != null && (
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              ~{distKm} km · ~{estHours} hrs
+            </span>
+          )}
+          <button
+            onClick={() => onInsertAfter(index + 1)}
+            className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10"
+          >
+            <Plus className="h-3 w-3" /> Insert Stop Here
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface RoutePlannerProps {
+  bundle: TripBundle;
+  onInsertStop: (
+    stop: Omit<TripStop, 'id' | 'tripId' | 'position' | 'stopType' | 'version'>,
+    insertIndex: number
+  ) => Promise<void>;
+  onReorderStops: (fromIndex: number, toIndex: number) => Promise<void>;
+  onChangeTravelMode: (stopId: string, mode: TravelMode) => Promise<void>;
+  onDeleteStop: (stopId: string) => Promise<void>;
+}
+
+export function RoutePlanner({
+  bundle,
+  onInsertStop,
+  onReorderStops,
+  onChangeTravelMode,
+  onDeleteStop,
+}: RoutePlannerProps) {
+  const ordered = [...bundle.stops].sort((a, b) => a.position - b.position);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [insertIndex, setInsertIndex] = useState(ordered.length);
+  const [name, setName] = useState('');
+  const [lat, setLat] = useState('');
+  const [lng, setLng] = useState('');
+  const [duration, setDuration] = useState('');
+  const [mode, setMode] = useState<TravelMode>('car');
+  const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = ordered.findIndex((s) => s.id === active.id);
+    const newIndex = ordered.findIndex((s) => s.id === over.id);
+    if (oldIndex !== -1 && newIndex !== -1) {
+      await onReorderStops(oldIndex, newIndex);
+    }
+  };
+
+  const openInsertModal = (idx: number) => {
+    setInsertIndex(idx);
+    setName('');
+    setLat('');
+    setLng('');
+    setDuration('');
+    setNotes('');
+    setMode('car');
+    setModalOpen(true);
+  };
+
+  const handleSaveStop = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setSaving(true);
+    try {
+      await onInsertStop(
+        {
+          name: name.trim(),
+          latitude: lat ? Number(lat) : null,
+          longitude: lng ? Number(lng) : null,
+          durationHours: duration ? Number(duration) : null,
+          travelModeToNext: mode,
+          notes: notes.trim() || null,
+        },
+        insertIndex
+      );
+      setModalOpen(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            Multi-Stop Route Planner
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Drag handles to reorder stops, insert intermediate cities, or switch travel modes per leg.
+          </p>
+        </div>
+        <Button onClick={() => openInsertModal(Math.max(1, ordered.length - 1))}>
+          <Plus className="h-4 w-4" /> Add Stop
+        </Button>
+      </div>
+
+      <RouteMap stops={ordered} />
+
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={ordered.map((s) => s.id)} strategy={verticalListSortingStrategy}>
+          <div className="space-y-1">
+            {ordered.map((stop, idx) => (
+              <SortableStopCard
+                key={stop.id}
+                stop={stop}
+                nextStop={ordered[idx + 1]}
+                index={idx}
+                total={ordered.length}
+                onChangeMode={onChangeTravelMode}
+                onInsertAfter={openInsertModal}
+                onDelete={onDeleteStop}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Add Route Stop"
+        subtitle={`Inserting at stop position #${insertIndex + 1}`}
+      >
+        <form onSubmit={handleSaveStop} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Stop / City Name *
+            </label>
+            <Input
+              required
+              placeholder="e.g. Ajmer"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Latitude (optional)
+              </label>
+              <Input
+                type="number"
+                step="any"
+                placeholder="26.4499"
+                value={lat}
+                onChange={(e) => setLat(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Longitude (optional)
+              </label>
+              <Input
+                type="number"
+                step="any"
+                placeholder="74.6399"
+                value={lng}
+                onChange={(e) => setLng(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Travel Mode to Next Stop
+              </label>
+              <Select value={mode} onChange={(e) => setMode(e.target.value as TravelMode)}>
+                {ALLOWED_TRAVEL_MODES.map((m) => (
+                  <option key={m} value={m}>
+                    {TRAVEL_MODE_META[m].label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                Planned Stay (hours)
+              </label>
+              <Input
+                type="number"
+                step="0.5"
+                min="0"
+                placeholder="4.5"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Notes
+            </label>
+            <Input
+              placeholder="Hotel check-in, train number, or lunch stop notes..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Stop'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
