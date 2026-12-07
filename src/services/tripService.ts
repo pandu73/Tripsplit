@@ -586,23 +586,26 @@ export const tripService = {
         .eq('trip_id', tripId);
       if (deleteError) throw deleteError;
       const { error } = await supabase.from('trip_stops').insert(
-        stops.map((s) => ({
-          id: s.id.startsWith('stop-') ? undefined : s.id,
-          trip_id: tripId,
-          position: s.position,
-          name: s.name,
-          stop_type: s.stopType,
-          latitude: s.latitude ?? null,
-          longitude: s.longitude ?? null,
-          planned_arrival: s.plannedArrival ?? null,
-          planned_departure: s.plannedDeparture ?? null,
-          duration_hours: s.durationHours ?? null,
-          travel_mode_to_next: s.travelModeToNext ?? null,
-          notes: s.notes ?? null,
-          suggested_places: s.suggestedPlaces ?? [],
-          suggested_food: s.suggestedFood ?? [],
-          version: s.version,
-        }))
+        stops.map((s) => {
+          const row = {
+            trip_id: tripId,
+            position: s.position,
+            name: s.name,
+            stop_type: s.stopType,
+            latitude: s.latitude ?? null,
+            longitude: s.longitude ?? null,
+            planned_arrival: s.plannedArrival ?? null,
+            planned_departure: s.plannedDeparture ?? null,
+            duration_hours: s.durationHours ?? null,
+            travel_mode_to_next: s.travelModeToNext ?? null,
+            notes: s.notes ?? null,
+            suggested_places: s.suggestedPlaces ?? [],
+            suggested_food: s.suggestedFood ?? [],
+            version: s.version,
+          };
+          return s.id.startsWith('stop-') ? row : { id: s.id, ...row };
+        }),
+        { defaultToNull: false }
       );
       if (error) throw error;
       const { error: activityError } = await supabase.from('activity_logs').insert({
