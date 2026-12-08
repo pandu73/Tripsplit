@@ -33,6 +33,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export function Button({
   variant = 'primary',
   size = 'md',
+  type = 'button',
   className,
   children,
   ...props
@@ -54,11 +55,12 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-medium transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-text-secondary disabled:border-transparent disabled:shadow-none disabled:opacity-100',
+        'inline-flex items-center justify-center gap-2 font-medium transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-text-secondary disabled:border-transparent disabled:shadow-none disabled:opacity-100',
         variants[variant],
         sizes[size],
         className
       )}
+      type={type}
       {...props}
     >
       {children}
@@ -141,18 +143,26 @@ export function Modal({
   subtitle?: string;
   children: React.ReactNode;
 }) {
+  const titleId = React.useId();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-overlay backdrop-blur-sm p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-separator bg-surface shadow-raised">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-separator bg-surface shadow-raised"
+      >
         <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-separator bg-surface/95 px-5 py-4 backdrop-blur">
           <div>
-            <h3 className="text-base font-semibold text-text-primary">{title}</h3>
+            <h3 id={titleId} className="text-base font-semibold text-text-primary">{title}</h3>
             {subtitle && (
               <p className="text-xs text-text-secondary mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close modal"
             className="rounded-lg p-1.5 text-text-secondary hover:bg-surface-secondary hover:text-text-primary"

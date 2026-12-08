@@ -10,9 +10,11 @@ import type {
 import {
   formatMoney,
   isMemberEligibleForExpense,
-  rupeesToPaise,
   splitEqualPaise,
+  tryRupeesToPaise,
 } from '@/lib/finance';
+import { getErrorMessage } from '@/lib/errors';
+import { isExpenseCategory } from '@/lib/domainGuards';
 import { Badge, Button, Input, Modal, Select } from '@/components/ui/primitives';
 
 interface ExpenseModalProps {
@@ -76,40 +78,32 @@ export function ExpenseModal({
       .filter((m) => isFixedAdvance || isMemberEligibleForExpense(m, isoExpenseDate))
       .map((m) => m.id);
     setSelectedIds(eligible);
-    if (!paidByMemberId && bundle.members[0]) {
-      setPaidByMemberId(bundle.members[0].id);
-    }
   }, [open, isoExpenseDate, isFixedAdvance, bundle.members]);
 
-  const parsedAmountPaise = useMemo(() => {
-    try {
-      const p = rupeesToPaise(amountStr || '0');
-      return p > 0 ? p : 0;
-    } catch {
-      return 0;
+  useEffect(() => {
+    const firstMember = bundle.members[0];
+    if (open && !paidByMemberId && firstMember) {
+      setPaidByMemberId(firstMember.id);
     }
+  }, [open, paidByMemberId, bundle.members]);
+
+  const parsedAmountPaise = useMemo(() => {
+    const paise = tryRupeesToPaise(amountStr || '0');
+    return paise !== null && paise > 0 ? paise : 0;
   }, [amountStr]);
 
   const equalPreview = useMemo(() => {
     if (splitType !== 'equal' || parsedAmountPaise <= 0 || selectedIds.length === 0) {
       return new Map<string, number>();
     }
-    try {
-      const shares = splitEqualPaise(parsedAmountPaise, selectedIds);
-      return new Map(shares.map((s) => [s.memberId, s.sharePaise]));
-    } catch {
-      return new Map<string, number>();
-    }
+    const shares = splitEqualPaise(parsedAmountPaise, selectedIds);
+    return new Map(shares.map((s) => [s.memberId, s.sharePaise]));
   }, [splitType, parsedAmountPaise, selectedIds]);
 
   const exactSumPaise = useMemo(() => {
     let total = 0;
     for (const id of selectedIds) {
-      try {
-        total += rupeesToPaise(exactInputs[id] || '0');
-      } catch {
-        // ignore partial typing
-      }
+      total += tryRupeesToPaise(exactInputs[id] || '0') ?? 0;
     }
     return total;
   }, [selectedIds, exactInputs]);
@@ -148,14 +142,14 @@ export function ExpenseModal({
 
     let exactShares: ExpenseShare[] | undefined;
     if (splitType === 'exact') {
-      try {
-        exactShares = selectedIds.map((memberId) => ({
-          memberId,
-          sharePaise: rupeesToPaise(exactInputs[memberId] || '0'),
-        }));
-      } catch {
-        setError('Invalid exact amount entered for one or more participants.');
-        return;
+      exactShares = [];
+      for (const memberId of selectedIds) {
+        const sharePaise = tryRupeesToPaise(exactInputs[memberId] || '0');
+        if (sharePaise === null) {
+          setError('Invalid exact amount entered for one or more participants.');
+          return;
+        }
+        exactShares.push({ memberId, sharePaise });
       }
       if (exactSumPaise !== parsedAmountPaise) {
         setError(
@@ -194,8 +188,8 @@ export function ExpenseModal({
       setAllowAdminOverride(false);
       setOverrideNote('');
       onClose();
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to save expense');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to save expense'));
     } finally {
       setSubmitting(false);
     }
@@ -217,10 +211,11 @@ export function ExpenseModal({
         )}
 
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label htmlFor="expense-title" className="block text-xs font-medium text-text-secondary mb-1">
             Expense Title *
           </label>
           <Input
+            id="expense-title"
             required
             placeholder="e.g. Dinner in Jaipur"
             value={title}
@@ -230,10 +225,11 @@ export function ExpenseModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="expense-amount" className="block text-xs font-medium text-text-secondary mb-1">
               Amount ({bundle.trip.baseCurrency}) *
             </label>
             <Input
+              id="expense-amount"
               required
               type="number"
               step="0.01"
@@ -244,12 +240,15 @@ export function ExpenseModal({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="expense-category" className="block text-xs font-medium text-text-secondary mb-1">
               Category
             </label>
             <Select
+              id="expense-category"
               value={category}
-              onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+              onChange={(e) => {
+                if (isExpenseCategory(e.target.value)) setCategory(e.target.value);
+              }}
             >
               <option value="stay">Stay</option>
               <option value="food">Food</option>
@@ -263,20 +262,22 @@ export function ExpenseModal({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="expense-date" className="block text-xs font-medium text-text-secondary mb-1">
               Expense Date & Time *
             </label>
             <Input
+              id="expense-date"
               type="datetime-local"
               value={expenseDate}
               onChange={(e) => setExpenseDate(e.target.value)}
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="expense-payer" className="block text-xs font-medium text-text-secondary mb-1">
               Paid By *
             </label>
             <Select
+              id="expense-payer"
               value={paidByMemberId}
               onChange={(e) => setPaidByMemberId(e.target.value)}
             >
@@ -289,33 +290,35 @@ export function ExpenseModal({
           </div>
         </div>
 
-        <label className="flex items-center gap-2.5 rounded-xl border border-separator bg-surface-secondary px-3.5 py-2.5 cursor-pointer">
+        <label htmlFor="fixed-advance-expense" aria-label="Fixed / Advance Booking Expense" className="flex items-center gap-2.5 rounded-xl border border-separator bg-surface-secondary px-3.5 py-2.5 cursor-pointer">
           <input
+            id="fixed-advance-expense"
             type="checkbox"
             checked={isFixedAdvance}
             onChange={(e) => setIsFixedAdvance(e.target.checked)}
             className="h-4 w-4 rounded accent-primary"
           />
-          <div>
-            <p className="text-xs font-medium text-text-primary">
+          <span>
+            <span className="block text-xs font-medium text-text-primary">
               Fixed / Advance Booking Expense
-            </p>
-            <p className="text-[11px] text-text-secondary">
+            </span>
+            <span className="block text-[11px] text-text-secondary">
               Hotel, cab, or ticket booked up front — future joiners will never be auto-charged.
-            </p>
-          </div>
+            </span>
+          </span>
         </label>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="text-xs font-medium text-text-secondary">
+            <span id="expense-split-type-label" className="text-xs font-medium text-text-secondary">
               Split Type
-            </label>
-            <div className="inline-flex rounded-xl bg-surface-secondary p-0.5 text-xs">
+            </span>
+            <div role="group" aria-labelledby="expense-split-type-label" className="inline-flex rounded-xl bg-surface-secondary p-0.5 text-xs">
               <button
                 type="button"
+                aria-pressed={splitType === 'equal'}
                 onClick={() => setSplitType('equal')}
-                className={`px-3 py-1 rounded-lg font-medium transition ${
+                className={`px-3 py-1 rounded-lg font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                   splitType === 'equal'
                     ? 'bg-primary text-on-primary'
                     : 'text-text-secondary'
@@ -325,8 +328,9 @@ export function ExpenseModal({
               </button>
               <button
                 type="button"
+                aria-pressed={splitType === 'exact'}
                 onClick={() => setSplitType('exact')}
-                className={`px-3 py-1 rounded-lg font-medium transition ${
+                className={`px-3 py-1 rounded-lg font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${
                   splitType === 'exact'
                     ? 'bg-primary text-on-primary'
                     : 'text-text-secondary'
@@ -349,11 +353,13 @@ export function ExpenseModal({
                   className="flex items-center justify-between gap-3 py-1"
                 >
                   <label
+                    htmlFor={`expense-member-${m.id}`}
                     className={`flex items-center gap-2.5 text-sm ${
                       disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                     }`}
                   >
                     <input
+                      id={`expense-member-${m.id}`}
                       type="checkbox"
                       disabled={disabled}
                       checked={checked}
@@ -378,6 +384,7 @@ export function ExpenseModal({
 
                   {checked && splitType === 'exact' && (
                     <Input
+                      aria-label={`Exact amount for ${m.displayName}`}
                       type="number"
                       step="0.01"
                       min="0"
@@ -416,8 +423,9 @@ export function ExpenseModal({
 
         {hasIneligibleSelected && actorRole === 'admin' && (
           <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 space-y-2">
-            <label className="flex items-center gap-2 text-xs font-semibold text-warning cursor-pointer">
+            <label htmlFor="admin-participation-override" className="flex items-center gap-2 text-xs font-semibold text-warning cursor-pointer">
               <input
+                id="admin-participation-override"
                 type="checkbox"
                 checked={allowAdminOverride}
                 onChange={(e) => setAllowAdminOverride(e.target.checked)}
@@ -435,10 +443,11 @@ export function ExpenseModal({
         )}
 
         <div>
-          <label className="block text-xs font-medium text-text-secondary mb-1">
+          <label htmlFor="expense-notes" className="block text-xs font-medium text-text-secondary mb-1">
             Notes (optional)
           </label>
           <Input
+            id="expense-notes"
             placeholder="Receipt note or context..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}

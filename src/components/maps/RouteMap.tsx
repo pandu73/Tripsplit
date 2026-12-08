@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { MapPin, WifiOff } from 'lucide-react';
 import type { TripStop } from '@/types/domain';
-import { TRAVEL_MODE_META } from '@/lib/finance';
 import { geocodeCity, type Coordinates } from '@/lib/geocoding';
 import { Badge } from '@/components/ui/primitives';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -19,7 +18,10 @@ export function RouteMap({ stops }: RouteMapProps) {
   const [geocodedByStop, setGeocodedByStop] = useState<Record<string, Coordinates>>({});
   const [tileError, setTileError] = useState(false);
 
-  const ordered = [...stops].sort((a, b) => a.position - b.position);
+  const ordered = useMemo(
+    () => [...stops].sort((a, b) => a.position - b.position),
+    [stops]
+  );
   useEffect(() => {
     ordered.forEach((stop) => {
       if (
@@ -34,19 +36,27 @@ export function RouteMap({ stops }: RouteMapProps) {
         });
       }
     });
-  }, [stops]);
+  }, [ordered]);
 
-  const resolvedStops = ordered.map((stop) => {
-    const fallback = geocodedByStop[stop.id];
-    return {
-      ...stop,
-      latitude: typeof stop.latitude === 'number' ? stop.latitude : fallback?.latitude,
-      longitude: typeof stop.longitude === 'number' ? stop.longitude : fallback?.longitude,
-    };
-  });
-  const geoStops = resolvedStops.filter(
-    (s): s is TripStop & { latitude: number; longitude: number } =>
-      typeof s.latitude === 'number' && typeof s.longitude === 'number'
+  const geoStops = useMemo(
+    () =>
+      ordered
+        .map((stop) => {
+          const fallback = geocodedByStop[stop.id];
+          return {
+            ...stop,
+            latitude:
+              typeof stop.latitude === 'number' ? stop.latitude : fallback?.latitude,
+            longitude:
+              typeof stop.longitude === 'number' ? stop.longitude : fallback?.longitude,
+          };
+        })
+        .filter(
+          (stop): stop is TripStop & { latitude: number; longitude: number } =>
+            typeof stop.latitude === 'number' &&
+            typeof stop.longitude === 'number'
+        ),
+    [ordered, geocodedByStop]
   );
 
   useEffect(() => {
@@ -108,12 +118,28 @@ export function RouteMap({ stops }: RouteMapProps) {
         iconAnchor: [14, 14],
       });
 
+      const popup = document.createElement('div');
+      popup.style.minWidth = '140px';
+
+      const name = document.createElement('strong');
+      name.textContent = stop.name;
+      popup.append(name, document.createElement('br'));
+
+      const type = document.createElement('span');
+      type.className = 'tripsplit-popup__type';
+      type.textContent = stop.stopType.toUpperCase();
+      popup.append(type);
+
+      if (stop.notes) {
+        const notes = document.createElement('p');
+        notes.style.margin = '4px 0 0';
+        notes.style.fontSize = '11px';
+        notes.textContent = stop.notes;
+        popup.append(notes);
+      }
+
       L.marker([stop.latitude, stop.longitude], { icon: markerIcon })
-        .bindPopup(
-          `<div style="min-width:140px"><strong>${stop.name}</strong><br/><span class="tripsplit-popup__type">${stop.stopType.toUpperCase()}</span>${
-            stop.notes ? `<p style="margin:4px 0 0;font-size:11px">${stop.notes}</p>` : ''
-          }</div>`
-        )
+        .bindPopup(popup)
         .addTo(map);
     });
 
@@ -127,7 +153,7 @@ export function RouteMap({ stops }: RouteMapProps) {
       map.remove();
       mapInstanceRef.current = null;
     };
-  }, [stops, theme, geocodedByStop]);
+  }, [geoStops, theme]);
 
   if (geoStops.length === 0) {
     return (

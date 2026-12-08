@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { tripService } from '@/services/tripService';
 import { computeMemberBalances, formatMoney } from '@/lib/finance';
+import { getErrorMessage } from '@/lib/errors';
 import type { TripBundle } from '@/types/domain';
 import { AppShell } from '@/components/layout/AppShell';
 import { Badge, Button, Card, Input, Modal, Skeleton } from '@/components/ui/primitives';
@@ -24,20 +25,24 @@ export function DashboardPage() {
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const list = await tripService.listTrips(user?.id);
       setBundles(list);
+    } catch (error: unknown) {
+      setLoadError(getErrorMessage(error, 'Could not load trips.'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id]);
 
   useEffect(() => {
-    load();
-  }, [user?.id]);
+    void load();
+  }, [load]);
 
   const totalSpentPaise = bundles.reduce(
     (sum, b) => sum + b.expenses.reduce((es, e) => es + e.amountPaise, 0),
@@ -62,8 +67,8 @@ export function DashboardPage() {
       const tripId = await tripService.joinTripByCode(joinCode, user);
       setJoinOpen(false);
       navigate(`/trips/${tripId}`);
-    } catch (err: any) {
-      setJoinError(err?.message ?? 'Could not join trip');
+    } catch (err: unknown) {
+      setJoinError(getErrorMessage(err, 'Could not join trip'));
     }
   };
 
@@ -142,6 +147,11 @@ export function DashboardPage() {
         </div>
 
         {/* Trips Grid */}
+        {loadError && (
+          <p role="alert" className="rounded-xl bg-error/10 p-3 text-xs text-error">
+            {loadError}
+          </p>
+        )}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Skeleton className="h-44" />
@@ -223,10 +233,11 @@ export function DashboardPage() {
             <p className="rounded-xl bg-error/10 p-3 text-xs text-error">{joinError}</p>
           )}
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="invitation-code" className="block text-xs font-medium text-text-secondary mb-1">
               Invitation Join Code
             </label>
             <Input
+              id="invitation-code"
               required
               placeholder="e.g. RAJ2026"
               value={joinCode}

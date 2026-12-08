@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Compass, KeyRound, Mail, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { getErrorMessage } from '@/lib/errors';
 import { AppShell } from '@/components/layout/AppShell';
 import { Badge, Button, Card, Input } from '@/components/ui/primitives';
 
@@ -42,8 +43,11 @@ export function AuthPage() {
           text: 'Password reset link sent to your email address.',
         });
       }
-    } catch (err: any) {
-      setStatus({ type: 'error', text: err?.message ?? 'Authentication failed' });
+    } catch (err: unknown) {
+      setStatus({
+        type: 'error',
+        text: getErrorMessage(err, 'Authentication failed'),
+      });
     } finally {
       setLoading(false);
     }
@@ -89,12 +93,13 @@ export function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="auth-display-name" className="block text-xs font-medium text-text-secondary mb-1">
                   Display Name
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                   <Input
+                    id="auth-display-name"
                     required
                     className="pl-9"
                     placeholder="Aman Sharma"
@@ -106,12 +111,13 @@ export function AuthPage() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
+              <label htmlFor="auth-email" className="block text-xs font-medium text-text-secondary mb-1">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                 <Input
+                  id="auth-email"
                   required
                   type="email"
                   className="pl-9"
@@ -124,12 +130,13 @@ export function AuthPage() {
 
             {mode !== 'reset' && (
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="auth-password" className="block text-xs font-medium text-text-secondary mb-1">
                   Password
                 </label>
                 <div className="relative">
                   <KeyRound className="absolute left-3 top-3 h-4 w-4 text-text-secondary" />
                   <Input
+                    id="auth-password"
                     required
                     minLength={6}
                     type="password"
@@ -156,15 +163,15 @@ export function AuthPage() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
             {mode === 'signin' ? (
               <>
-                <button onClick={() => setMode('signup')} className="hover:text-primary">
+                <button type="button" onClick={() => setMode('signup')} className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                   Need an account? Sign up
                 </button>
-                <button onClick={() => setMode('reset')} className="hover:text-primary">
+                <button type="button" onClick={() => setMode('reset')} className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                   Forgot password?
                 </button>
               </>
             ) : (
-              <button onClick={() => setMode('signin')} className="hover:text-primary">
+              <button type="button" onClick={() => setMode('signin')} className="hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                 Back to Sign In
               </button>
             )}

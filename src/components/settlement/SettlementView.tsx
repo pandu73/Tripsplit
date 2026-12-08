@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -262,10 +262,11 @@ export function SettlementView({
             Recording this payment will immediately update both members&apos; live balances and add an entry to the trip audit log.
           </p>
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="settlement-reference" className="block text-xs font-medium text-text-secondary mb-1">
               UPI Reference / Note (optional)
             </label>
             <Input
+              id="settlement-reference"
               placeholder="e.g. GPay UTR #439281..."
               value={refNote}
               onChange={(e) => setRefNote(e.target.value)}

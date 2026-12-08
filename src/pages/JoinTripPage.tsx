@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { tripService } from '@/services/tripService';
+import { getErrorMessage } from '@/lib/errors';
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, Card } from '@/components/ui/primitives';
 
@@ -13,7 +14,7 @@ export function JoinTripPage() {
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
 
-  const attemptJoin = async () => {
+  const attemptJoin = useCallback(async () => {
     if (!code) return;
     let activeUser = user;
     if (!activeUser) {
@@ -29,18 +30,18 @@ export function JoinTripPage() {
     try {
       const tripId = await tripService.joinTripByCode(code, activeUser);
       navigate(`/trips/${tripId}`);
-    } catch (err: any) {
-      setError(err?.message ?? 'Invalid invitation link');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Invalid invitation link'));
     } finally {
       setJoining(false);
     }
-  };
+  }, [code, user, enterDemoMode, navigate]);
 
   useEffect(() => {
     if (user && code) {
-      attemptJoin();
+      void attemptJoin();
     }
-  }, [user, code]);
+  }, [user, code, attemptJoin]);
 
   return (
     <AppShell>

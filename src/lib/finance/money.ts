@@ -18,14 +18,17 @@ export function assertSafePaise(value: number, label = 'amountPaise'): void {
   }
 }
 
-/**
- * Converts a major-unit currency input (e.g. "1234.56" or 9000) to exact integer paise
- * using string parsing to eliminate IEEE-754 floating-point drift.
- */
-export function rupeesToPaise(input: number | string): number {
+type ParsedCurrencyAmount =
+  | { success: true; paise: number }
+  | { success: false; message: string };
+
+function parseCurrencyAmount(input: number | string): ParsedCurrencyAmount {
   const raw = typeof input === 'number' ? input.toFixed(2) : String(input).trim();
   if (!/^-?\d+(\.\d{1,2})?$/.test(raw)) {
-    throw new Error(`Invalid currency amount: "${input}". Expected up to 2 decimal places.`);
+    return {
+      success: false,
+      message: `Invalid currency amount: "${input}". Expected up to 2 decimal places.`,
+    };
   }
   const negative = raw.startsWith('-');
   const unsigned = negative ? raw.slice(1) : raw;
@@ -33,9 +36,30 @@ export function rupeesToPaise(input: number | string): number {
   const paddedFrac = fracStr.padEnd(2, '0');
   const paise = Number(wholeStr) * 100 + Number(paddedFrac);
   if (!Number.isSafeInteger(paise)) {
-    throw new Error(`Currency amount exceeds safe integer range: "${input}"`);
+    return {
+      success: false,
+      message: `Currency amount exceeds safe integer range: "${input}"`,
+    };
   }
-  return negative ? -paise : paise;
+  return { success: true, paise: negative ? -paise : paise };
+}
+
+/**
+ * Converts a major-unit currency input (e.g. "1234.56" or 9000) to exact integer paise
+ * using string parsing to eliminate IEEE-754 floating-point drift.
+ */
+export function rupeesToPaise(input: number | string): number {
+  const result = parseCurrencyAmount(input);
+  if (!result.success) throw new Error(result.message);
+  return result.paise;
+}
+
+/**
+ * Parses user-entered currency without throwing while a form value is incomplete.
+ */
+export function tryRupeesToPaise(input: number | string): number | null {
+  const result = parseCurrencyAmount(input);
+  return result.success ? result.paise : null;
 }
 
 /**

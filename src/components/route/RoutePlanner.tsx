@@ -36,6 +36,7 @@ import {
   TRAVEL_MODE_META,
 } from '@/lib/finance';
 import { geocodeCity } from '@/lib/geocoding';
+import { isTravelMode } from '@/lib/domainGuards';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui/primitives';
 import { RouteMap } from '@/components/maps/RouteMap';
 
@@ -102,6 +103,7 @@ function SortableStopCard({
       <Card className="p-4">
         <div className="flex items-start gap-3">
           <button
+            type="button"
             {...attributes}
             {...listeners}
             aria-label={`Drag to reorder ${stop.name}`}
@@ -132,6 +134,7 @@ function SortableStopCard({
               </div>
               {total > 2 && (
                 <button
+                  type="button"
                   onClick={() => onDelete(stop.id)}
                   aria-label={`Remove ${stop.name}`}
                   className="rounded-lg p-1.5 text-text-secondary hover:bg-error/10 hover:text-error"
@@ -186,7 +189,11 @@ function SortableStopCard({
             {MODE_ICONS[mode]}
             <select
               value={mode}
-              onChange={(e) => onChangeMode(stop.id, e.target.value as TravelMode)}
+              onChange={(e) => {
+                if (isTravelMode(e.target.value)) {
+                  onChangeMode(stop.id, e.target.value);
+                }
+              }}
               aria-label={`Travel mode from ${stop.name}`}
               className="bg-transparent text-xs font-medium focus:outline-none cursor-pointer"
             >
@@ -203,6 +210,7 @@ function SortableStopCard({
             </span>
           )}
           <button
+            type="button"
             onClick={() => onInsertAfter(index + 1)}
             className="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-primary hover:bg-primary/10"
           >
@@ -352,10 +360,11 @@ export function RoutePlanner({
       >
         <form onSubmit={handleSaveStop} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="route-stop-name" className="block text-xs font-medium text-text-secondary mb-1">
               Stop / City Name *
             </label>
             <Input
+              id="route-stop-name"
               required
               placeholder="e.g. Ajmer"
               value={name}
@@ -369,10 +378,11 @@ export function RoutePlanner({
             </summary>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="route-stop-latitude" className="block text-xs font-medium text-text-secondary mb-1">
                   Latitude
                 </label>
                 <Input
+                  id="route-stop-latitude"
                   type="number"
                   step="any"
                   placeholder="26.4499"
@@ -381,10 +391,11 @@ export function RoutePlanner({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="route-stop-longitude" className="block text-xs font-medium text-text-secondary mb-1">
                   Longitude
                 </label>
                 <Input
+                  id="route-stop-longitude"
                   type="number"
                   step="any"
                   placeholder="74.6399"
@@ -397,10 +408,16 @@ export function RoutePlanner({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
+              <label htmlFor="route-travel-mode" className="block text-xs font-medium text-text-secondary mb-1">
                 Travel Mode to Next Stop
               </label>
-              <Select value={mode} onChange={(e) => setMode(e.target.value as TravelMode)}>
+              <Select
+                id="route-travel-mode"
+                value={mode}
+                onChange={(e) => {
+                  if (isTravelMode(e.target.value)) setMode(e.target.value);
+                }}
+              >
                 {ALLOWED_TRAVEL_MODES.map((m) => (
                   <option key={m} value={m}>
                     {TRAVEL_MODE_META[m].label}
@@ -409,10 +426,11 @@ export function RoutePlanner({
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
+              <label htmlFor="route-stop-duration" className="block text-xs font-medium text-text-secondary mb-1">
                 Planned Stay (hours)
               </label>
               <Input
+                id="route-stop-duration"
                 type="number"
                 step="0.5"
                 min="0"
@@ -424,10 +442,11 @@ export function RoutePlanner({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="route-stop-notes" className="block text-xs font-medium text-text-secondary mb-1">
               Notes
             </label>
             <Input
+              id="route-stop-notes"
               placeholder="Hotel check-in, train number, or lunch stop notes..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

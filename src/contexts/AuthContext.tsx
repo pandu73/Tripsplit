@@ -22,6 +22,13 @@ const DEMO_USER: UserProfile = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function getDisplayName(metadataName: unknown, email: string | undefined): string {
+  if (typeof metadataName === 'string' && metadataName.trim()) {
+    return metadataName;
+  }
+  return email?.split('@')[0] || 'Traveler';
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,24 +46,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      const sessionUser = data.session?.user;
-      if (sessionUser) {
-        setUser({
-          id: sessionUser.id,
-          email: sessionUser.email ?? '',
-          displayName:
-            (sessionUser.user_metadata?.display_name as string) ||
-            sessionUser.email?.split('@')[0] ||
-            'Traveler',
-        });
-        setIsDemoSession(false);
-      } else if (savedDemo) {
-        setUser(DEMO_USER);
-        setIsDemoSession(true);
-      }
-      setLoading(false);
-    });
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        const sessionUser = data.session?.user;
+        if (sessionUser) {
+          setUser({
+            id: sessionUser.id,
+            email: sessionUser.email ?? '',
+            displayName: getDisplayName(
+              sessionUser.user_metadata?.display_name,
+              sessionUser.email
+            ),
+          });
+          setIsDemoSession(false);
+        } else if (savedDemo) {
+          setUser(DEMO_USER);
+          setIsDemoSession(true);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to restore the Supabase session:', error);
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
@@ -64,10 +78,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser({
           id: session.user.id,
           email: session.user.email ?? '',
-          displayName:
-            (session.user.user_metadata?.display_name as string) ||
-            session.user.email?.split('@')[0] ||
-            'Traveler',
+          displayName: getDisplayName(
+            session.user.user_metadata?.display_name,
+            session.user.email
+          ),
         });
         setIsDemoSession(false);
       } else if (localStorage.getItem('tripsplit_demo_auth') !== '1') {

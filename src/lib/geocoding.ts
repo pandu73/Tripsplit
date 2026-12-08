@@ -83,18 +83,21 @@ const POPULAR_CITIES: Record<string, Coordinates> = {
 const memoryCache = new Map<string, Coordinates>();
 const inFlightLookups = new Map<string, Promise<Coordinates | null>>();
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function isCoordinates(value: unknown): value is Coordinates {
-  if (typeof value !== 'object' || value === null) return false;
-  const coordinates = value as Partial<Coordinates>;
+  if (!isRecord(value)) return false;
   return (
-    typeof coordinates.latitude === 'number' &&
-    Number.isFinite(coordinates.latitude) &&
-    coordinates.latitude >= -90 &&
-    coordinates.latitude <= 90 &&
-    typeof coordinates.longitude === 'number' &&
-    Number.isFinite(coordinates.longitude) &&
-    coordinates.longitude >= -180 &&
-    coordinates.longitude <= 180
+    typeof value.latitude === 'number' &&
+    Number.isFinite(value.latitude) &&
+    value.latitude >= -90 &&
+    value.latitude <= 90 &&
+    typeof value.longitude === 'number' &&
+    Number.isFinite(value.longitude) &&
+    value.longitude >= -180 &&
+    value.longitude <= 180
   );
 }
 
@@ -102,7 +105,8 @@ function readStoredCoordinates(cityKey: string): Coordinates | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const cache: Record<string, unknown> = JSON.parse(raw);
+    const cache: unknown = JSON.parse(raw);
+    if (!isRecord(cache)) return null;
     const coordinates = cache[cityKey];
     return isCoordinates(coordinates) ? coordinates : null;
   } catch {
@@ -113,11 +117,14 @@ function readStoredCoordinates(cityKey: string): Coordinates | null {
 function storeCoordinates(cityKey: string, coordinates: Coordinates): void {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const cache: Record<string, unknown> = raw ? JSON.parse(raw) : {};
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    const cache = isRecord(parsed) ? parsed : {};
     cache[cityKey] = coordinates;
     const keys = Object.keys(cache);
     while (keys.length > MAX_STORED_RESULTS) {
-      delete cache[keys.shift()!];
+      const oldestKey = keys.shift();
+      if (oldestKey === undefined) break;
+      delete cache[oldestKey];
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
   } catch {
@@ -137,9 +144,12 @@ async function lookupWithNominatim(cityName: string): Promise<Coordinates | null
     });
     if (!response.ok) return null;
 
-    const results: Array<{ lat?: string; lon?: string }> = await response.json();
-    const first = results[0];
-    if (!first?.lat || !first.lon) return null;
+    const results: unknown = await response.json();
+    if (!Array.isArray(results)) return null;
+    const first: unknown = results[0];
+    if (!isRecord(first) || typeof first.lat !== 'string' || typeof first.lon !== 'string') {
+      return null;
+    }
 
     const coordinates = {
       latitude: Number(first.lat),
@@ -153,9 +163,10 @@ async function lookupWithNominatim(cityName: string): Promise<Coordinates | null
   }
 }
 
-export async function geocodeCity(
-  cityName: string
-): Promise<Coordinates | null> {
+/**
+ * Resolves a city from the offline table or Nominatim, returning null on lookup failure.
+ */
+export async function geocodeCity(cityName: string): Promise<Coordinates | null> {
   const normalizedName = cityName.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
   if (!normalizedName) return null;
 

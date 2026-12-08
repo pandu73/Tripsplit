@@ -18,6 +18,7 @@ import type {
   MemberRole,
   SettlementRecord,
   SplitType,
+  StopType,
   TravelMode,
   Trip,
   TripBundle,
@@ -27,6 +28,36 @@ import type {
 } from '@/types/domain';
 
 const DEMO_STORAGE_KEY = 'tripsplit_demo_store_v1';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isTripBundle(value: unknown): value is TripBundle {
+  if (!isRecord(value) || !isRecord(value.trip)) return false;
+  const trip = value.trip;
+  return (
+    typeof trip.id === 'string' &&
+    typeof trip.name === 'string' &&
+    typeof trip.origin === 'string' &&
+    typeof trip.destination === 'string' &&
+    typeof trip.startDate === 'string' &&
+    typeof trip.endDate === 'string' &&
+    typeof trip.baseCurrency === 'string' &&
+    typeof trip.status === 'string' &&
+    typeof trip.createdBy === 'string' &&
+    typeof trip.version === 'number' &&
+    typeof trip.createdAt === 'string' &&
+    typeof trip.updatedAt === 'string' &&
+    Array.isArray(value.members) &&
+    Array.isArray(value.invitations) &&
+    Array.isArray(value.stops) &&
+    Array.isArray(value.expenses) &&
+    Array.isArray(value.settlements) &&
+    Array.isArray(value.budgets) &&
+    Array.isArray(value.activities)
+  );
+}
 
 function uid(prefix: string): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -39,13 +70,18 @@ function loadDemoStore(): Record<string, TripBundle> {
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Record<string, TripBundle>;
-      if (parsed && parsed[DEMO_TRIP_ID]) {
-        return parsed;
+      const parsed: unknown = JSON.parse(raw);
+      if (isRecord(parsed) && isTripBundle(parsed[DEMO_TRIP_ID])) {
+        return Object.fromEntries(
+          Object.entries(parsed).filter((entry): entry is [string, TripBundle] =>
+            isTripBundle(entry[1])
+          )
+        );
       }
+      console.warn('Stored demo trip data is invalid; restoring the demo workspace.');
     }
-  } catch {
-    // ignore storage errors
+  } catch (error) {
+    console.warn('Unable to read stored demo trips; restoring the demo workspace.', error);
   }
   const initial: Record<string, TripBundle> = {
     [DEMO_TRIP_ID]: createDemoRajasthanTrip(),
@@ -55,15 +91,15 @@ function loadDemoStore(): Record<string, TripBundle> {
 }
 
 function saveDemoStore(store: Record<string, TripBundle>): void {
-  try {
-    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(store));
-    if (typeof BroadcastChannel !== 'undefined') {
+  localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(store));
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
       const ch = new BroadcastChannel('tripsplit_demo_sync');
       ch.postMessage({ type: 'store_updated', at: Date.now() });
       ch.close();
+    } catch (error) {
+      console.warn('Demo trip changes were saved but could not be broadcast.', error);
     }
-  } catch {
-    // ignore storage errors
   }
 }
 
@@ -196,7 +232,7 @@ export const tripService = {
       updatedAt: t.updated_at,
     };
 
-    const members: TripMember[] = (membersRes.data ?? []).map((m: any) => ({
+    const members: TripMember[] = (membersRes.data ?? []).map((m) => ({
       id: m.id,
       tripId: m.trip_id,
       userId: m.user_id,
@@ -209,7 +245,7 @@ export const tripService = {
       leftAt: m.left_at,
     }));
 
-    const invitations: TripInvitation[] = (invRes.data ?? []).map((i: any) => ({
+    const invitations: TripInvitation[] = (invRes.data ?? []).map((i) => ({
       id: i.id,
       tripId: i.trip_id,
       code: i.code,
@@ -221,7 +257,7 @@ export const tripService = {
       createdAt: i.created_at,
     }));
 
-    const stops: TripStop[] = (stopsRes.data ?? []).map((s: any) => ({
+    const stops: TripStop[] = (stopsRes.data ?? []).map((s) => ({
       id: s.id,
       tripId: s.trip_id,
       position: s.position,
@@ -239,7 +275,7 @@ export const tripService = {
       version: s.version,
     }));
 
-    const expenses: Expense[] = (expRes.data ?? []).map((e: any) => ({
+    const expenses: Expense[] = (expRes.data ?? []).map((e) => ({
       id: e.id,
       tripId: e.trip_id,
       title: e.title,
@@ -258,7 +294,7 @@ export const tripService = {
       createdAt: e.created_at,
     }));
 
-    const settlements: SettlementRecord[] = (settleRes.data ?? []).map((st: any) => ({
+    const settlements: SettlementRecord[] = (settleRes.data ?? []).map((st) => ({
       id: st.id,
       tripId: st.trip_id,
       fromMemberId: st.from_member_id,
@@ -272,19 +308,19 @@ export const tripService = {
       createdAt: st.created_at,
     }));
 
-    const budgets: CategoryBudget[] = (budgetsRes.data ?? []).map((b: any) => ({
+    const budgets: CategoryBudget[] = (budgetsRes.data ?? []).map((b) => ({
       category: b.category,
       limitPaise: Number(b.limit_paise),
     }));
 
-    const activities: ActivityLog[] = (actRes.data ?? []).map((a: any) => ({
+    const activities: ActivityLog[] = (actRes.data ?? []).map((a) => ({
       id: a.id,
       tripId: a.trip_id,
       actorUserId: a.actor_user_id,
       actorName: a.actor_name,
       actionType: a.action_type,
       summary: a.summary,
-      metadata: a.metadata,
+      metadata: isRecord(a.metadata) ? a.metadata : undefined,
       createdAt: a.created_at,
     }));
 
@@ -307,12 +343,12 @@ export const tripService = {
         p_overall_budget_paise: input.overallBudgetPaise ?? null,
       });
       if (error) throw error;
-      const tripId = data as string;
+      const tripId = data;
       const coordinateUpdates = [
         { stopType: 'origin', coordinates: input.originCoordinates },
         { stopType: 'destination', coordinates: input.destinationCoordinates },
       ].filter(
-        (stop): stop is { stopType: string; coordinates: Coordinates } =>
+        (stop): stop is { stopType: StopType; coordinates: Coordinates } =>
           stop.coordinates !== null && stop.coordinates !== undefined
       );
       const updateResults = await Promise.all(
@@ -431,7 +467,7 @@ export const tripService = {
     if (isSupabaseConfigured && supabase && !user.id.startsWith('demo-')) {
       const { data, error } = await supabase.rpc('join_trip_via_code', { p_code: clean });
       if (error) throw error;
-      return data as string;
+      return data;
     }
 
     const store = loadDemoStore();
@@ -513,7 +549,7 @@ export const tripService = {
       });
       if (error) throw error;
       return {
-        id: data as string,
+        id: data,
         tripId: input.tripId,
         title: input.title,
         amountPaise: input.amountPaise,
@@ -715,13 +751,16 @@ export const tripService = {
         .eq('id', memberId)
         .eq('trip_id', tripId);
       if (error) throw error;
-      await supabase.from('activity_logs').insert({
+      const { error: activityError } = await supabase.from('activity_logs').insert({
         trip_id: tripId,
         actor_user_id: userId ?? null,
         actor_name: actorName,
         action_type: 'member_left',
         summary: `${actorName} marked a member as departed`,
       });
+      if (activityError) {
+        console.error('Failed to log member departure:', activityError);
+      }
       return;
     }
 
@@ -834,13 +873,16 @@ export const tripService = {
         confirmed_at: now,
       });
       if (error) throw error;
-      await supabase.from('activity_logs').insert({
+      const { error: activityError } = await supabase.from('activity_logs').insert({
         trip_id: params.tripId,
         actor_user_id: params.userId ?? null,
         actor_name: params.actorName,
         action_type: 'settlement_confirmed',
         summary: `Settlement confirmed: ${params.fromName} paid ${params.toName} ₹${(params.amountPaise / 100).toLocaleString('en-IN')}`,
       });
+      if (activityError) {
+        console.error('Failed to log settlement confirmation:', activityError);
+      }
       return;
     }
 
@@ -880,13 +922,16 @@ export const tripService = {
         .update({ status: 'closed', closed_at: now })
         .eq('id', tripId);
       if (error) throw error;
-      await supabase.from('activity_logs').insert({
+      const { error: activityError } = await supabase.from('activity_logs').insert({
         trip_id: tripId,
         actor_user_id: userId ?? null,
         actor_name: actorName,
         action_type: 'trip_closed',
         summary: `${actorName} closed the trip and finalized end-of-trip settlement`,
       });
+      if (activityError) {
+        console.error('Failed to log trip closure:', activityError);
+      }
       return;
     }
 

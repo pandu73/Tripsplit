@@ -1,13 +1,7 @@
+import { TRAVEL_MODES } from '@/types/domain';
 import type { StopType, TravelMode, TripStop } from '@/types/domain';
 
-export const ALLOWED_TRAVEL_MODES: readonly TravelMode[] = [
-  'car',
-  'bus',
-  'train',
-  'flight',
-  'bike',
-  'walking',
-] as const;
+export const ALLOWED_TRAVEL_MODES: readonly TravelMode[] = TRAVEL_MODES;
 
 export const TRAVEL_MODE_META: Record<
   TravelMode,

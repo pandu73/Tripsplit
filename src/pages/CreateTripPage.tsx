@@ -5,6 +5,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { tripService } from '@/services/tripService';
 import { geocodeCity } from '@/lib/geocoding';
 import { rupeesToPaise } from '@/lib/finance';
+import { getErrorMessage } from '@/lib/errors';
+import { isCurrencyCode } from '@/lib/domainGuards';
 import type { CurrencyCode } from '@/types/domain';
 import { AppShell } from '@/components/layout/AppShell';
 import { Button, Card, Input, Select } from '@/components/ui/primitives';
@@ -56,8 +58,8 @@ export function CreateTripPage() {
         user
       );
       navigate(`/trips/${tripId}`);
-    } catch (err: any) {
-      setError(err?.message ?? 'Failed to create trip');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to create trip'));
     } finally {
       setSaving(false);
     }
@@ -89,10 +91,11 @@ export function CreateTripPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-text-secondary mb-1">
+              <label htmlFor="trip-name" className="block text-xs font-medium text-text-secondary mb-1">
                 Trip Name *
               </label>
               <Input
+                id="trip-name"
                 required
                 placeholder="e.g. Rajasthan Winter Roadtrip"
                 value={name}
@@ -102,10 +105,11 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="origin-city" className="block text-xs font-medium text-text-secondary mb-1">
                   Origin City *
                 </label>
                 <Input
+                  id="origin-city"
                   required
                   placeholder="Delhi"
                   value={origin}
@@ -113,10 +117,11 @@ export function CreateTripPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="destination-city" className="block text-xs font-medium text-text-secondary mb-1">
                   Final Destination *
                 </label>
                 <Input
+                  id="destination-city"
                   required
                   placeholder="Udaipur"
                   value={destination}
@@ -127,10 +132,11 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="start-date" className="block text-xs font-medium text-text-secondary mb-1">
                   Start Date *
                 </label>
                 <Input
+                  id="start-date"
                   required
                   type="date"
                   value={startDate}
@@ -138,10 +144,11 @@ export function CreateTripPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="end-date" className="block text-xs font-medium text-text-secondary mb-1">
                   End Date *
                 </label>
                 <Input
+                  id="end-date"
                   required
                   type="date"
                   value={endDate}
@@ -152,12 +159,15 @@ export function CreateTripPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="trip-currency" className="block text-xs font-medium text-text-secondary mb-1">
                   Base Currency
                 </label>
                 <Select
+                  id="trip-currency"
                   value={currency}
-                  onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                  onChange={(e) => {
+                    if (isCurrencyCode(e.target.value)) setCurrency(e.target.value);
+                  }}
                 >
                   <option value="INR">INR (₹)</option>
                   <option value="USD">USD ($)</option>
@@ -168,10 +178,11 @@ export function CreateTripPage() {
                 </Select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-text-secondary mb-1">
+                <label htmlFor="trip-budget" className="block text-xs font-medium text-text-secondary mb-1">
                   Overall Budget (optional)
                 </label>
                 <Input
+                  id="trip-budget"
                   type="number"
                   min="0"
                   placeholder="25000"

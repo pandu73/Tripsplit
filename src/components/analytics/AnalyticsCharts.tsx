@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Area,
   AreaChart,
@@ -112,7 +111,9 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
             {analytics.categoryBreakdown
               .filter((c) => c.budgetLimitPaise != null && c.budgetLimitPaise > 0)
               .map((cat) => {
-                const pct = Math.round((cat.totalPaise / cat.budgetLimitPaise!) * 100);
+                const budgetLimitPaise = cat.budgetLimitPaise;
+                if (budgetLimitPaise == null || budgetLimitPaise <= 0) return null;
+                const pct = Math.round((cat.totalPaise / budgetLimitPaise) * 100);
                 return (
                   <div
                     key={cat.category}
@@ -128,7 +129,7 @@ export function AnalyticsCharts({ analytics, currency }: AnalyticsChartsProps) {
                     </div>
                     <p className="mt-1 font-mono text-xs text-text-secondary">
                       {formatMoney(cat.totalPaise, currency)} /{' '}
-                      {formatMoney(cat.budgetLimitPaise!, currency)}
+                      {formatMoney(budgetLimitPaise, currency)}
                     </p>
                     {cat.budgetStatus === 'exceeded' && (
                       <p className="mt-1 flex items-center gap-1 text-[11px] text-error">

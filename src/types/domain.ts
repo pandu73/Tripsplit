@@ -1,26 +1,36 @@
-export type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP' | 'AED' | 'SGD';
+export const CURRENCY_CODES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD'] as const;
+export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 
-export type TripStatus = 'upcoming' | 'active' | 'completed' | 'closed';
+export const TRIP_STATUSES = ['upcoming', 'active', 'completed', 'closed'] as const;
+export type TripStatus = (typeof TRIP_STATUSES)[number];
 
-export type MemberRole = 'admin' | 'member';
+export const MEMBER_ROLES = ['admin', 'member'] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
 
-export type MemberStatus = 'active' | 'left';
+export const MEMBER_STATUSES = ['active', 'left'] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
 
-export type TravelMode = 'car' | 'bus' | 'train' | 'flight' | 'bike' | 'walking';
+export const TRAVEL_MODES = ['car', 'bus', 'train', 'flight', 'bike', 'walking'] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
 
-export type StopType = 'origin' | 'intermediate' | 'destination';
+export const STOP_TYPES = ['origin', 'intermediate', 'destination'] as const;
+export type StopType = (typeof STOP_TYPES)[number];
 
-export type ExpenseCategory =
-  | 'stay'
-  | 'food'
-  | 'transport'
-  | 'activities'
-  | 'shopping'
-  | 'other';
+export const EXPENSE_CATEGORIES = [
+  'stay',
+  'food',
+  'transport',
+  'activities',
+  'shopping',
+  'other',
+] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
 
-export type SplitType = 'equal' | 'exact';
+export const SPLIT_TYPES = ['equal', 'exact'] as const;
+export type SplitType = (typeof SPLIT_TYPES)[number];
 
-export type SettlementStatus = 'pending' | 'confirmed';
+export const SETTLEMENT_STATUSES = ['pending', 'confirmed'] as const;
+export type SettlementStatus = (typeof SETTLEMENT_STATUSES)[number];
 
 export interface UserProfile {
   id: string;
@@ -124,7 +134,7 @@ export interface SettlementRecord {
   toMemberId: string;
   amountPaise: number;
   status: SettlementStatus;
-  paymentMethod?: string;
+  paymentMethod?: string | null;
   referenceNote?: string | null;
   confirmedBy?: string | null;
   confirmedAt?: string | null;

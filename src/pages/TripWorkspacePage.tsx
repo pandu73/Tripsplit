@@ -19,6 +19,8 @@ import {
   Wifi,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { getErrorMessage } from '@/lib/errors';
+import { isMemberRole } from '@/lib/domainGuards';
 import { resetDemoStore, tripService } from '@/services/tripService';
 import { DEMO_TRIP_ID } from '@/data/demoRajasthanTrip';
 import {
@@ -63,19 +65,6 @@ type WorkspaceTab =
   | 'analytics'
   | 'settings';
 
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'message' in error &&
-    typeof error.message === 'string'
-  ) {
-    return error.message;
-  }
-  return String(error);
-}
-
 export function TripWorkspacePage() {
   const { tripId } = useParams<{ tripId: string }>();
   const { user, loading: authLoading, enterDemoMode } = useAuth();
@@ -108,7 +97,7 @@ export function TripWorkspacePage() {
       setBundle(data);
     } catch (error) {
       setBundle(null);
-      setLoadError(getErrorMessage(error));
+      setLoadError(getErrorMessage(error, 'Failed to load trip.'));
     } finally {
       setLoading(false);
     }
@@ -410,8 +399,10 @@ export function TripWorkspacePage() {
       <div className="mb-6 flex gap-1.5 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button
+            type="button"
             key={t.id}
             onClick={() => setTab(t.id)}
+            aria-pressed={tab === t.id}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
               tab === t.id
                 ? 'bg-primary text-on-primary shadow-card'
@@ -793,10 +784,11 @@ export function TripWorkspacePage() {
       >
         <form onSubmit={handleAddMember} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="member-name" className="block text-xs font-medium text-text-secondary mb-1">
               Member Name *
             </label>
             <Input
+              id="member-name"
               required
               placeholder="e.g. Neha"
               value={newMemberName}
@@ -804,22 +796,26 @@ export function TripWorkspacePage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="member-joined-at" className="block text-xs font-medium text-text-secondary mb-1">
               Joined Date & Time *
             </label>
             <Input
+              id="member-joined-at"
               type="datetime-local"
               value={newMemberJoinDate}
               onChange={(e) => setNewMemberJoinDate(e.target.value)}
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-text-secondary mb-1">
+            <label htmlFor="member-role" className="block text-xs font-medium text-text-secondary mb-1">
               Role
             </label>
             <Select
+              id="member-role"
               value={newMemberRole}
-              onChange={(e) => setNewMemberRole(e.target.value as MemberRole)}
+              onChange={(e) => {
+                if (isMemberRole(e.target.value)) setNewMemberRole(e.target.value);
+              }}
             >
               <option value="member">Member</option>
               <option value="admin">Trip Admin</option>
